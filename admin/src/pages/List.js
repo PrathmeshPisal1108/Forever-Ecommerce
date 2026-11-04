@@ -1,0 +1,927 @@
+import React, { useEffect, useState, useMemo, useCallback } from "react";
+import axios from "axios";
+import { backendUrl, currency } from "../App";
+import { toast } from "react-toastify";
+import { assets, products as assetProducts } from "../assets/assets";
+
+const STORAGE_STOCK_KEY = "forever_admin_stock_overrides";
+
+const COLLECTION_CATEGORIES = [
+  { id: "all", label: "All Products", emoji: "🛍️" },
+  { id: "Mobiles", label: "Mobiles", emoji: "📱" },
+  { id: "Electronics", label: "Electronics", emoji: "💻" },
+  { id: "Appliances", label: "Appliances", emoji: "📺" },
+  { id: "Fashion", label: "Fashion", emoji: "👗" },
+  { id: "Men", label: "Men", emoji: "👔" },
+  { id: "Women", label: "Women", emoji: "👚" },
+  { id: "Kids", label: "Kids", emoji: "🧒" },
+  { id: "Footwear", label: "Footwear", emoji: "👟" },
+  { id: "Sports", label: "Sports", emoji: "⚽" },
+  { id: "Toys", label: "Toys", emoji: "🧸" },
+  { id: "Furniture", label: "Furniture", emoji: "🛋️" },
+  { id: "Beauty", label: "Beauty", emoji: "💄" },
+  { id: "Auto Accessories", label: "Auto Accessories", emoji: "🏍️" },
+  { id: "Books", label: "Books", emoji: "📚" },
+  { id: "2 Wheelers", label: "2 Wheelers", emoji: "🛵" },
+  { id: "Food & Health", label: "Food & Health", emoji: "🍯" },
+];
+
+const List = ({ token }) => {
+  
+  const activeToken =
+    token || localStorage.getItem("adminToken") || "";
+
+  const [list, setList] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [updatingStockId, setUpdatingStockId] = useState(null);
+
+  // Search & Filter States
+  const [searchTerm, setSearchTerm] = useState("");
+  const [stockFilter, setStockFilter] = useState("all"); // 'all' | 'inStock' | 'outOfStock'
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [subCategoryFilter, setSubCategoryFilter] = useState("all");
+
+  const currencySymbol = currency || "₹";
+
+  // Read saved stock overrides from localStorage
+  const getSavedStockOverrides = () => {
+    try {
+      const saved = localStorage.getItem(STORAGE_STOCK_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  };
+
+  // Save stock override to localStorage + notify all listeners
+  const saveStockOverride = (productId, inStockStatus) => {
+    try {
+      const current = getSavedStockOverrides();
+      current[productId] = inStockStatus;
+      localStorage.setItem(STORAGE_STOCK_KEY, JSON.stringify(current));
+
+      // 1. Custom event — same tab
+      window.dispatchEvent(
+        new CustomEvent("stockChange", {
+          detail: { productId, inStock: inStockStatus },
+        })
+      );
+
+      // 2. BroadcastChannel — cross-tab instant notification
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          const bc = new BroadcastChannel("forever_stock_channel");
+          bc.postMessage({ productId, inStock: inStockStatus });
+          setTimeout(() => {
+            try {
+              bc.close();
+            } catch {}
+          }, 200);
+        }
+      } catch {}
+
+      // 3. Storage event
+      window.dispatchEvent(new Event("storage"));
+    } catch (err) {
+      console.warn("Could not save stock override to localStorage:", err);
+    }
+  };
+
+  // ================= FETCH & MERGE ALL PRODUCTS =================
+  const fetchList = useCallback(async () => {
+    try {
+      setLoading(true);
+
+      const stockOverrides = getSavedStockOverrides();
+      let backendProducts = [];
+
+      const baseUrl = (backendUrl || "http://localhost:5000").replace(/\/+$/, "");
+
+      try {
+        const response = await axios.get(`${baseUrl}/api/product/list`);
+        if (
+          response.data &&
+          response.data.success &&
+          Array.isArray(response.data.products)
+        ) {
+          backendProducts = response.data.products;
+        }
+      } catch (apiErr) {
+        console.warn(
+          "Backend API offline or unreachable, loading assets products:",
+          apiErr.message
+        );
+      }
+
+      // Map backend products
+      const mappedBackend = backendProducts.map((item) => {
+        const itemId = String(item._id || item.id);
+        const overrideStock = stockOverrides[itemId];
+        return {
+          ...item,
+          _id: itemId,
+          inStock:
+            overrideStock !== undefined
+              ? Boolean(overrideStock)
+              : item.inStock !== undefined
+              ? Boolean(item.inStock)
+              : true,
+          isAssetOnly: false,
+        };
+      });
+
+      // Prepare collection assets catalog
+      const fallbackAssets = Array.isArray(assetProducts) ? assetProducts : [];
+      const backendNames = new Set(
+        mappedBackend.map((p) => (p.name || "").trim().toLowerCase())
+      );
+      const backendIds = new Set(mappedBackend.map((p) => String(p._id)));
+
+      // Include asset products that are not duplicated in backend
+      const mappedAssets = fallbackAssets
+        .filter((assetItem) => {
+          const assetId = String(assetItem._id || assetItem.id);
+          const assetName = (assetItem.name || "").trim().toLowerCase();
+          return !backendIds.has(assetId) && !backendNames.has(assetName);
+        })
+        .map((assetItem) => {
+          const assetId = String(assetItem._id || assetItem.id);
+          const overrideStock = stockOverrides[assetId];
+          return {
+            ...assetItem,
+            _id: assetId,
+            inStock:
+              overrideStock !== undefined
+                ? Boolean(overrideStock)
+                : assetItem.inStock !== undefined
+                ? Boolean(assetItem.inStock)
+                : true,
+            isAssetOnly: true,
+          };
+        });
+
+      // Combined full catalog (Backend Products first, then Collection Items)
+      const combined = [[...mappedBackend].reverse(), ...mappedAssets].flat();
+
+      setList(combined);
+    } catch (error) {
+      console.error("Fetch Products Error:", error);
+      toast.error("Failed to load products list.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // ================= TOGGLE STOCK AVAILABILITY =================
+  const handleToggleStock = async (product) => {
+    const productId = String(product._id || product.id);
+    if (!productId) {
+      toast.error("Product ID is missing.");
+      return;
+    }
+
+    const currentStock =
+      product.inStock !== undefined ? Boolean(product.inStock) : true;
+    const newStock = !currentStock;
+
+    // 1. Optimistic UI update
+    setList((prevList) =>
+      prevList.map((item) =>
+        String(item._id || item.id) === productId
+          ? { ...item, inStock: newStock }
+          : item
+      )
+    );
+
+    // 2. Persist to localStorage
+    saveStockOverride(productId, newStock);
+
+    try {
+      setUpdatingStockId(productId);
+
+      if (activeToken) {
+        try {
+          const baseUrl = (backendUrl || "http://localhost:5000").replace(
+            /\/+$/,
+            ""
+          );
+          const response = await axios.post(
+            `${baseUrl}/api/product/stock`,
+            {
+              id: productId,
+              productId: productId,
+              name: product.name || "",
+              inStock: newStock,
+            },
+            {
+              headers: {
+                token: activeToken,
+                Authorization: `Bearer ${activeToken}`,
+              },
+            }
+          );
+
+          if (response.data && response.data.success) {
+            toast.success(
+              `"${product.name || "Product"}" is now ${
+                newStock
+                  ? "In Stock (Available)"
+                  : "Out of Stock (Unavailable)"
+              }`
+            );
+          } else {
+            toast.info(
+              `Stock updated to ${
+                newStock ? "In Stock" : "Out of Stock"
+              } (Saved locally)`
+            );
+          }
+        } catch (apiErr) {
+          console.warn("Backend stock sync failed (offline):", apiErr.message);
+          toast.info(
+            `"${product.name || "Product"}" marked ${
+              newStock ? "In Stock" : "Out of Stock"
+            } (Saved locally)`
+          );
+        }
+      } else {
+        toast.success(
+          `"${product.name || "Product"}" is now ${
+            newStock ? "In Stock (Available)" : "Out of Stock (Unavailable)"
+          }`
+        );
+      }
+    } finally {
+      setUpdatingStockId(null);
+    }
+  };
+
+  // ================= REMOVE PRODUCT =================
+  const removeProduct = async (id) => {
+    if (!id) {
+      toast.error("Product ID is missing.");
+      return;
+    }
+
+    const confirmDelete = window.confirm(
+      "Are you sure you want to remove this product from the catalog?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      setDeletingId(id);
+
+      const targetProduct = list.find(
+        (p) => String(p._id || p.id) === String(id)
+      );
+
+      if (activeToken && targetProduct && !targetProduct.isAssetOnly) {
+        const baseUrl = (backendUrl || "http://localhost:5000").replace(
+          /\/+$/,
+          ""
+        );
+        const response = await axios.post(
+          `${baseUrl}/api/product/remove`,
+          { id },
+          {
+            headers: {
+              token: activeToken,
+              Authorization: `Bearer ${activeToken}`,
+            },
+          }
+        );
+
+        if (response.data && response.data.success) {
+          toast.success(
+            response.data.message || "Product removed successfully."
+          );
+        }
+      } else {
+        toast.success("Product removed from view.");
+      }
+
+      // Remove from state
+      setList((prev) =>
+        prev.filter((item) => String(item._id || item.id) !== String(id))
+      );
+    } catch (error) {
+      console.error("Remove Product Error:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to remove product."
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  // ================= PRODUCT IMAGE HELPER =================
+  const getProductImage = (images) => {
+    if (!images) return assets.upload_area;
+    const img = Array.isArray(images) ? images[0] : images;
+    if (!img) return assets.upload_area;
+    if (typeof img !== "string") return img;
+
+    if (
+      img.startsWith("http://") ||
+      img.startsWith("https://") ||
+      img.startsWith("data:") ||
+      img.startsWith("blob:")
+    ) {
+      return img;
+    }
+
+    const baseUrl = (backendUrl || "http://localhost:5000").replace(/\/+$/, "");
+    const clean = img.replace(/\\/g, "/").replace(/^\/+/, "");
+
+    if (clean.startsWith("uploads/")) {
+      return `${baseUrl}/${clean}`;
+    }
+    return `${baseUrl}/uploads/${clean}`;
+  };
+
+  // ================= SUBCATEGORIES FOR SELECTED CATEGORY =================
+  const availableSubCategories = useMemo(() => {
+    const set = new Set();
+    list.forEach((item) => {
+      if (
+        (categoryFilter === "all" ||
+          (item.category || "").toLowerCase() ===
+            categoryFilter.toLowerCase()) &&
+        item.subCategory
+      ) {
+        set.add(item.subCategory);
+      }
+    });
+    return Array.from(set);
+  }, [list, categoryFilter]);
+
+  // ================= FILTERED PRODUCTS =================
+  const filteredProducts = useMemo(() => {
+    return list.filter((item) => {
+      // Search matching
+      const query = searchTerm.toLowerCase().trim();
+      const nameMatch = (item.name || "").toLowerCase().includes(query);
+      const catMatch = (item.category || "").toLowerCase().includes(query);
+      const subCatMatch = (item.subCategory || "")
+        .toLowerCase()
+        .includes(query);
+      const idMatch = String(item._id || "").toLowerCase().includes(query);
+      const matchesSearch =
+        !query || nameMatch || catMatch || subCatMatch || idMatch;
+
+      // Stock status matching
+      const isItemInStock =
+        item.inStock !== undefined ? Boolean(item.inStock) : true;
+      let matchesStock = true;
+      if (stockFilter === "inStock") matchesStock = isItemInStock === true;
+      if (stockFilter === "outOfStock") matchesStock = isItemInStock === false;
+
+      // Category matching
+      let matchesCategory = true;
+      if (categoryFilter !== "all") {
+        matchesCategory =
+          (item.category || "").toLowerCase() === categoryFilter.toLowerCase();
+      }
+
+      // Subcategory matching
+      let matchesSubCategory = true;
+      if (subCategoryFilter !== "all") {
+        matchesSubCategory =
+          (item.subCategory || "").toLowerCase() ===
+          subCategoryFilter.toLowerCase();
+      }
+
+      return (
+        matchesSearch && matchesStock && matchesCategory && matchesSubCategory
+      );
+    });
+  }, [list, searchTerm, stockFilter, categoryFilter, subCategoryFilter]);
+
+  // Statistics counters
+  const totalCount = list.length;
+  const inStockCount = list.filter((p) => p.inStock !== false).length;
+  const outOfStockCount = list.filter((p) => p.inStock === false).length;
+  const bestsellerCount = list.filter((p) => Boolean(p.bestseller)).length;
+
+  // Category counts
+  const categoryCounts = useMemo(() => {
+    const map = {};
+    list.forEach((p) => {
+      const cat = p.category || "Other";
+      map[cat] = (map[cat] || 0) + 1;
+    });
+    return map;
+  }, [list]);
+
+  // Load products on mount
+  useEffect(() => {
+    fetchList();
+  }, [fetchList]);
+
+  return (
+    <div className="w-full max-w-7xl mx-auto pb-20">
+      {/* ================= HEADER & STATS BANNER ================= */}
+      <div className="mb-6 bg-gradient-to-r from-sky-50 via-white to-sky-50/60 p-6 rounded-2xl border border-sky-100 shadow-sm shadow-sky-500/5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-100/70 text-sky-800 border border-sky-200 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+              Live Catalog Overview
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2.5">
+              <span>All Collection Products</span>
+              <span className="text-xs bg-sky-600 text-white px-2.5 py-0.5 rounded-full font-semibold shadow-2xs">
+                Synchronized
+              </span>
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              Browse, search, and manage inventory across all 16 store departments.
+            </p>
+          </div>
+
+          {/* Inventory Stats Pills & Refresh Button */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold bg-sky-50 text-sky-800 px-3 py-1.5 rounded-xl border border-sky-200/80 shadow-2xs">
+              Total: <strong>{totalCount}</strong>
+            </span>
+            <span className="text-xs font-semibold bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-200/80 flex items-center gap-1.5 shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              In Stock: <strong>{inStockCount}</strong>
+            </span>
+            <span className="text-xs font-semibold bg-rose-50 text-rose-800 px-3 py-1.5 rounded-xl border border-rose-200/80 flex items-center gap-1.5 shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-rose-500" />
+              Sold Out: <strong>{outOfStockCount}</strong>
+            </span>
+            <span className="text-xs font-semibold bg-amber-50 text-amber-800 px-3 py-1.5 rounded-xl border border-amber-200/80 shadow-2xs">
+              ★ Bestsellers: <strong>{bestsellerCount}</strong>
+            </span>
+
+            <button
+              type="button"
+              onClick={fetchList}
+              disabled={loading}
+              className="text-xs font-semibold bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white px-4 py-2 rounded-xl transition duration-200 shadow-xs hover:shadow-sm shadow-sky-500/20 disabled:opacity-50 cursor-pointer flex items-center gap-1.5 active:scale-95 ml-auto lg:ml-0"
+              title="Reload all products"
+            >
+              <svg
+                className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+              <span>{loading ? "Refreshing..." : "Refresh Catalog"}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= CATEGORY QUICK TABS ================= */}
+      <div className="bg-white/95 backdrop-blur-sm border border-sky-100 p-3 rounded-2xl mb-5 shadow-sm shadow-sky-500/5">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs scrollbar-none">
+          {COLLECTION_CATEGORIES.map((cat) => {
+            const isSelected = categoryFilter === cat.id;
+            const count =
+              cat.id === "all" ? totalCount : categoryCounts[cat.id] || 0;
+
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setCategoryFilter(cat.id);
+                  setSubCategoryFilter("all");
+                }}
+                className={`flex-shrink-0 px-3.5 py-1.5 rounded-xl font-medium transition cursor-pointer flex items-center gap-1.5 ${
+                  isSelected
+                    ? "bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold shadow-xs scale-[1.02]"
+                    : "bg-sky-50/50 hover:bg-sky-100/70 text-slate-700 border border-sky-200/70"
+                }`}
+              >
+                <span>{cat.emoji}</span>
+                <span>{cat.label}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    isSelected
+                      ? "bg-white/25 text-white"
+                      : "bg-sky-100 text-sky-800"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ================= SEARCH & TOOLBAR ================= */}
+      <div className="bg-white/95 backdrop-blur-sm border border-sky-100 p-4 rounded-2xl mb-5 flex flex-col md:flex-row gap-3 items-center justify-between shadow-sm shadow-sky-500/5">
+        {/* Search Input */}
+        <div className="relative w-full md:w-88">
+          <input
+            type="text"
+            placeholder="Search Galaxy S25, Laptop, Shoes, title, id..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full text-xs sm:text-sm pl-9 pr-8 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition bg-white text-slate-800 placeholder:text-slate-400 font-medium"
+          />
+          <span className="absolute left-3 top-3 text-sky-500">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-sm cursor-pointer"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        {/* Filters Toolbar */}
+        <div className="flex items-center gap-3 w-full md:w-auto flex-wrap justify-end">
+          {/* Subcategory Select */}
+          {availableSubCategories.length > 0 && (
+            <div className="relative">
+              <select
+                value={subCategoryFilter}
+                onChange={(e) => setSubCategoryFilter(e.target.value)}
+                className="text-xs border border-slate-200 rounded-xl py-2 pl-3 pr-8 bg-white text-slate-700 font-medium focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 cursor-pointer appearance-none"
+              >
+                <option value="all">All Subcategories</option>
+                {availableSubCategories.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          )}
+
+          {/* Stock Filter Switch Tabs */}
+          <div className="inline-flex bg-sky-50/70 p-1 rounded-xl border border-sky-100 text-xs">
+            <button
+              type="button"
+              onClick={() => setStockFilter("all")}
+              className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer ${
+                stockFilter === "all"
+                  ? "bg-white text-sky-800 shadow-xs font-bold"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              onClick={() => setStockFilter("inStock")}
+              className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer flex items-center gap-1 ${
+                stockFilter === "inStock"
+                  ? "bg-emerald-600 text-white shadow-xs font-bold"
+                  : "text-slate-600 hover:text-emerald-700"
+              }`}
+            >
+              ✓ In Stock
+            </button>
+            <button
+              type="button"
+              onClick={() => setStockFilter("outOfStock")}
+              className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer flex items-center gap-1 ${
+                stockFilter === "outOfStock"
+                  ? "bg-rose-600 text-white shadow-xs font-bold"
+                  : "text-slate-600 hover:text-rose-700"
+              }`}
+            >
+              ✕ Out of Stock
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= PRODUCT TABLE / LIST ================= */}
+      <div className="flex flex-col gap-2.5">
+        {/* Table Header (Desktop) */}
+        <div
+          className="
+            hidden md:grid
+            grid-cols-[70px_2.8fr_1.3fr_1.2fr_1.5fr_70px]
+            items-center
+            py-3.5
+            px-5
+            border
+            border-sky-100
+            bg-sky-50/80
+            text-xs
+            font-bold
+            text-sky-900
+            rounded-2xl
+            uppercase
+            tracking-wider
+            shadow-2xs
+          "
+        >
+          <span>Image</span>
+          <span>Product Name</span>
+          <span>Category & SubCategory</span>
+          <span>Price</span>
+          <span className="text-center">Stock Availability</span>
+          <span className="text-center">Action</span>
+        </div>
+
+        {/* Loading State */}
+        {loading && (
+          <div className="py-20 text-center bg-white/95 rounded-2xl border border-sky-100 shadow-sm flex flex-col items-center justify-center gap-3">
+            <div className="w-9 h-9 border-3 border-sky-100 border-t-sky-500 rounded-full animate-spin" />
+            <p className="text-xs font-semibold text-slate-600">
+              Loading collection products...
+            </p>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!loading && filteredProducts.length === 0 && (
+          <div className="py-20 text-center border border-sky-100 bg-white/95 rounded-2xl shadow-sm px-4">
+            <div className="text-5xl mb-3">📦</div>
+            <p className="font-bold text-slate-800 text-base">No products found</p>
+            <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+              No products match your current search, category ({categoryFilter}), or stock filter.
+            </p>
+            {(searchTerm ||
+              stockFilter !== "all" ||
+              categoryFilter !== "all" ||
+              subCategoryFilter !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setStockFilter("all");
+                  setCategoryFilter("all");
+                  setSubCategoryFilter("all");
+                }}
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs text-sky-700 bg-sky-50 hover:bg-sky-100 font-semibold border border-sky-200 transition cursor-pointer"
+              >
+                Reset All Filters
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Product Items */}
+        {!loading &&
+          filteredProducts.map((item) => {
+            const itemId = String(item._id || item.id);
+            const isAvailable =
+              item.inStock !== undefined ? Boolean(item.inStock) : true;
+            const isUpdating = updatingStockId === itemId;
+            const isDeleting = deletingId === itemId;
+
+            return (
+              <div
+                key={itemId}
+                className={`
+                  grid
+                  grid-cols-[60px_1fr]
+                  md:grid-cols-[70px_2.8fr_1.3fr_1.2fr_1.5fr_70px]
+                  items-center
+                  gap-3.5
+                  py-3.5
+                  px-4 sm:px-5
+                  border
+                  ${
+                    isAvailable
+                      ? "border-sky-100/90 bg-white hover:border-sky-300 hover:bg-sky-50/20"
+                      : "border-rose-200/80 bg-rose-50/30 hover:border-rose-300"
+                  }
+                  text-sm
+                  transition-all
+                  duration-150
+                  rounded-2xl
+                  shadow-2xs
+                  hover:shadow-xs
+                `}
+              >
+                {/* Product Thumbnail */}
+                <div className="flex items-center justify-center">
+                  <img
+                    className="w-13 h-13 sm:w-14 sm:h-14 object-cover rounded-xl border border-sky-100 bg-sky-50/40 shadow-2xs"
+                    src={getProductImage(item.image)}
+                    alt={item.name || "Product"}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = assets.upload_area;
+                    }}
+                  />
+                </div>
+
+                {/* Product Title & Badges */}
+                <div className="min-w-0 flex flex-col justify-center">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <p
+                      className="font-bold text-slate-800 truncate text-sm hover:text-sky-700 transition"
+                      title={item.name}
+                    >
+                      {item.name || "Unnamed Product"}
+                    </p>
+
+                    {item.bestseller && (
+                      <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200 shadow-2xs">
+                        ★ Bestseller
+                      </span>
+                    )}
+
+                    {item.flipkartAssured && (
+                      <span className="text-[10px] font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full border border-sky-200 shadow-2xs">
+                        Assured
+                      </span>
+                    )}
+
+                    {item.isAssetOnly && (
+                      <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full border border-slate-200">
+                        Collection Catalog
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Mobile Meta Info */}
+                  <div className="flex items-center gap-2 text-xs text-slate-500 mt-1 md:hidden flex-wrap">
+                    <span className="font-semibold text-sky-800 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100">
+                      {item.category || "General"}
+                    </span>
+                    {item.subCategory && (
+                      <span className="text-slate-500">• {item.subCategory}</span>
+                    )}
+                    <span>•</span>
+                    <span className="font-bold text-slate-900">
+                      {currencySymbol}
+                      {Number(item.price || 0).toLocaleString()}
+                    </span>
+                  </div>
+
+                  {/* Variants Preview */}
+                  {Array.isArray(item.sizes) && item.sizes.length > 0 && (
+                    <div className="hidden lg:flex items-center gap-1.5 mt-1.5 flex-wrap">
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        Variants:
+                      </span>
+                      {item.sizes.slice(0, 4).map((sz, i) => (
+                        <span
+                          key={i}
+                          className="text-[10px] font-semibold bg-sky-50/80 text-sky-700 px-2 py-0.5 rounded-md border border-sky-200/80"
+                        >
+                          {sz}
+                        </span>
+                      ))}
+                      {item.sizes.length > 4 && (
+                        <span className="text-[10px] text-slate-400 font-medium">
+                          +{item.sizes.length - 4} more
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Mobile Quick Action Buttons */}
+                  <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100 md:hidden">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStock(item)}
+                      disabled={isUpdating}
+                      className={`
+                        text-xs font-semibold px-3 py-1.5 rounded-full border transition flex items-center gap-1.5 cursor-pointer shadow-2xs
+                        ${
+                          isAvailable
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100"
+                            : "bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100"
+                        }
+                      `}
+                    >
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          isAvailable
+                            ? "bg-emerald-500 animate-pulse"
+                            : "bg-rose-500"
+                        }`}
+                      />
+                      {isUpdating
+                        ? "Updating..."
+                        : isAvailable
+                        ? "In Stock"
+                        : "Out of Stock"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => removeProduct(itemId)}
+                      disabled={isDeleting}
+                      className="text-rose-500 hover:text-rose-700 text-xs font-medium cursor-pointer p-1"
+                      title="Remove product"
+                    >
+                      {isDeleting ? "Removing..." : "Delete"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Category & SubCategory (Desktop) */}
+                <div className="hidden md:flex flex-col gap-0.5 justify-center">
+                  <span className="font-bold text-slate-800 text-xs">
+                    {item.category || "General"}
+                  </span>
+                  {item.subCategory && (
+                    <span className="text-[11px] text-slate-500 font-medium">
+                      {item.subCategory}
+                    </span>
+                  )}
+                </div>
+
+                {/* Price (Desktop) */}
+                <div className="hidden md:flex flex-col justify-center">
+                  <span className="font-extrabold text-slate-900 text-sm">
+                    {currencySymbol}
+                    {Number(item.price || 0).toLocaleString()}
+                  </span>
+                  {item.originalPrice && (
+                    <div className="flex items-center gap-1 text-[11px] text-slate-400">
+                      <span className="line-through">
+                        {currencySymbol}
+                        {Number(item.originalPrice).toLocaleString()}
+                      </span>
+                      {item.discount && (
+                        <span className="text-emerald-600 font-bold">
+                          {item.discount}% off
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Stock Toggle Button (Desktop) */}
+                <div className="hidden md:flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleStock(item)}
+                    disabled={isUpdating}
+                    className={`
+                      w-36 py-1.5 px-3 rounded-full text-xs font-semibold border transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95
+                      ${
+                        isAvailable
+                          ? "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100"
+                          : "bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100"
+                      }
+                    `}
+                    title="Click to toggle stock availability"
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        isAvailable ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                      }`}
+                    />
+                    {isUpdating
+                      ? "Updating..."
+                      : isAvailable
+                      ? "In Stock"
+                      : "Out of Stock"}
+                  </button>
+                </div>
+
+                {/* Delete Button (Desktop) */}
+                <div className="hidden md:flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => removeProduct(itemId)}
+                    disabled={isDeleting}
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer active:scale-90"
+                    title="Remove product"
+                  >
+                    {isDeleting ? (
+                      <span className="text-xs">...</span>
+                    ) : (
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+      </div>
+    </div>
+  );
+};
+
+export default List;

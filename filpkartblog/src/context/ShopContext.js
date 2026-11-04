@@ -1,0 +1,397 @@
+import { createContext, useEffect, useState, useCallback } from "react";
+import { products as initialProducts } from "../assets/assets";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import axios from "axios";
+
+export const ShopContext = createContext();
+
+const backendUrl = (
+  process.env.REACT_APP_BACKEND_URL ||
+  process.env.VITE_BACKEND_URL ||
+  "http://localhost:5000"
+).replace(/\/+$/, "");
+
+/**
+ * Normalizes an image path to work seamlessly with frontend assets, backend uploads, and external URLs.
+ */
+export const formatProductImage = (img, serverUrl = backendUrl) => {
+  if (!img) return "";
+  if (typeof img !== "string") return img;
+
+  // External, data URI, or blob URL
+  if (
+    img.startsWith("http://") ||
+    img.startsWith("https://") ||
+    img.startsWith("data:") ||
+    img.startsWith("blob:")
+  ) {
+    return img;
+  }
+
+  // React/Webpack static bundle asset (e.g. /static/media/...)
+  if (
+    img.startsWith("/static/") ||
+    img.startsWith("static/") ||
+    img.includes("/static/media/")
+  ) {
+    return img;
+  }
+
+  let cleanImg = img.replace(/\\/g, "/").replace(/^\/+/, "");
+
+  if (cleanImg.startsWith("uploads/")) {
+    return `${serverUrl}/${cleanImg}`;
+  }
+
+  // Bare filename uploaded by backend
+  if (!cleanImg.includes("/") && /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(cleanImg)) {
+    return `${serverUrl}/uploads/${cleanImg}`;
+  }
+
+  return img.startsWith("/") ? img : `/${img}`;
+};
+
+const ShopContextProvider = (props) => {
+  const currency = "₹";
+  const delivery_fee = 10;
+  const navigate = useNavigate();
+
+  // Products state - initialized with fresh Flipkart catalog (90+ items)
+  const [products, setProducts] = useState(() => {
+    try {
+      // Clear older stale small caches
+      localStorage.removeItem("cached_flipkart_products_v3");
+      localStorage.removeItem("cached_flipkart_products_v4");
+
+      const cached = localStorage.getItem("cached_flipkart_products_v5");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length >= (initialProducts?.length || 0)) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return initialProducts || [];
+  });
+  const [productsLoading, setProductsLoading] = useState(false);
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Stock Overrides — authoritative map fetched from backend on startup.
+  // Structure: { [productId]: boolean }
+  // ─────────────────────────────────────────────────────────────────────────
+  const [stockOverrides, setStockOverrides] = useState(() => {
+    try {
+      const saved = localStorage.getItem("forever_admin_stock_overrides");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  // Search States
+  const [search, setSearch] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+
+  // Cart State with LocalStorage Persistence
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const savedCart = localStorage.getItem("cartItems");
+      return savedCart ? JSON.parse(savedCart) : {};
+    } catch (error) {
+      console.error("Error reading cart from localStorage:", error);
+      return {};
+    }
+  });
+
+  // ================= FETCH PRODUCTS FROM BACKEND =================
+  const getProductsData = useCallback(async () => {
+    try {
+      setProductsLoading(true);
+      const response = await axios.get(`${backendUrl}/api/product/list`);
+
+      if (response.data && response.data.success && Array.isArray(response.data.products)) {
+        const backendProducts = response.data.products;
+
+        // Normalize image paths for backend items
+        const normalizedBackend = backendProducts.map((item) => {
+          const rawImages = Array.isArray(item.image)
+            ? item.image
+            : typeof item.image === "string"
+            ? [item.image]
+            : [];
+
+          const formattedImages = rawImages
+            .filter(Boolean)
+            .map((img) => formatProductImage(img, backendUrl));
+
+          return {
+            ...item,
+            image: formattedImages.length > 0 ? formattedImages : item.image,
+          };
+        });
+
+        // Merge backend products with initial catalog products so nothing is lost
+        const combinedMap = new Map();
+
+        // 1. Add all initial catalog products from assets
+        (initialProducts || []).forEach((item) => {
+          if (item && item._id) {
+            combinedMap.set(String(item._id), item);
+          }
+        });
+
+        // 2. Add or overwrite with backend database products
+        normalizedBackend.forEach((item) => {
+          if (item && item._id) {
+            combinedMap.set(String(item._id), item);
+          }
+        });
+
+        const mergedProducts = Array.from(combinedMap.values());
+        const finalProducts = mergedProducts.length > 0 ? mergedProducts : initialProducts;
+
+        setProducts(finalProducts);
+
+        try {
+          localStorage.setItem("cached_flipkart_products_v5", JSON.stringify(finalProducts));
+        } catch {
+          // ignore
+        }
+      }
+    } catch (error) {
+      console.warn(
+        "Could not fetch products from backend API, using cached/initial catalog:",
+        error.message
+      );
+      setProducts((prev) => (prev && prev.length > 0 ? prev : initialProducts || []));
+    } finally {
+      setProductsLoading(false);
+    }
+  }, []);
+
+  // Restore Products API Handler
+  const restoreBackendProducts = async () => {
+    try {
+      setProductsLoading(true);
+      const response = await axios.post(`${backendUrl}/api/product/restore?force=true`);
+      if (response.data && response.data.success) {
+        toast.success("Products catalog restored successfully!");
+        await getProductsData();
+      }
+    } catch (err) {
+      console.error("Failed to restore products:", err);
+      toast.info("Restored catalog using local fallback products.");
+      setProducts(initialProducts || []);
+    } finally {
+      setProductsLoading(false);
+    }
+  };
+
+  // Fetch products on mount
+  useEffect(() => {
+    getProductsData();
+  }, [getProductsData]);
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Fetch Stock Overrides from backend on startup
+  // Merges backend overrides into localStorage so Collection.js / Product.js
+  // always see up-to-date stock status even after a hard refresh.
+  // ─────────────────────────────────────────────────────────────────────────
+  const fetchStockOverrides = useCallback(async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/product/stock-overrides`);
+      if (res.data && res.data.success && res.data.overrides) {
+        const serverOverrides = res.data.overrides;
+        // Merge: server is authoritative; local additions survive until next sync
+        const localRaw = localStorage.getItem("forever_admin_stock_overrides");
+        const localOverrides = localRaw ? JSON.parse(localRaw) : {};
+        const merged = { ...localOverrides, ...serverOverrides };
+        localStorage.setItem("forever_admin_stock_overrides", JSON.stringify(merged));
+        setStockOverrides(merged);
+        // Notify same-tab listeners (Collection.js, Product.js, etc.)
+        window.dispatchEvent(new Event("stockChange"));
+      }
+    } catch {
+      // Backend offline — stay with localStorage values
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchStockOverrides();
+  }, [fetchStockOverrides]);
+
+  // Save cart to LocalStorage whenever cartItems updates
+  useEffect(() => {
+    try {
+      localStorage.setItem("cartItems", JSON.stringify(cartItems));
+    } catch (error) {
+      console.error("Error saving cart to localStorage:", error);
+    }
+  }, [cartItems]);
+
+  /**
+   * Add a product to the cart with specified size and quantity
+   */
+  const addToCart = (itemId, size, quantity = 1) => {
+    if (!size || typeof size !== "string" || !size.trim()) {
+      toast.error("Please select a product size before adding to cart");
+      return false;
+    }
+
+    const addQty = Math.max(1, parseInt(quantity, 10) || 1);
+    const cleanSize = size.trim();
+    const strItemId = String(itemId);
+
+    try {
+      const overrides = JSON.parse(localStorage.getItem("forever_admin_stock_overrides") || "{}");
+      if (overrides[strItemId] === false) {
+        toast.error("This product is currently out of stock");
+        return false;
+      }
+    } catch {}
+
+    setCartItems((prevCart) => {
+      const updatedCart = structuredClone(prevCart || {});
+
+      if (!updatedCart[strItemId]) {
+        updatedCart[strItemId] = {};
+      }
+
+      if (updatedCart[strItemId][cleanSize]) {
+        updatedCart[strItemId][cleanSize] += addQty;
+      } else {
+        updatedCart[strItemId][cleanSize] = addQty;
+      }
+
+      return updatedCart;
+    });
+
+    if (addQty > 1) {
+      toast.success(`Added ${addQty} items to cart!`);
+    } else {
+      toast.success("Item added to cart!");
+    }
+    return true;
+  };
+
+  /**
+   * Update the quantity of an item in the cart
+   */
+  const updateQuantity = (itemId, size, quantity) => {
+    const strItemId = String(itemId);
+    const cleanSize = String(size).trim();
+    const numQty = parseInt(quantity, 10);
+
+    setCartItems((prevCart) => {
+      const updatedCart = structuredClone(prevCart || {});
+
+      if (!updatedCart[strItemId]) return updatedCart;
+
+      if (isNaN(numQty) || numQty <= 0) {
+        delete updatedCart[strItemId][cleanSize];
+        if (Object.keys(updatedCart[strItemId]).length === 0) {
+          delete updatedCart[strItemId];
+        }
+      } else {
+        updatedCart[strItemId][cleanSize] = numQty;
+      }
+
+      return updatedCart;
+    });
+  };
+
+  /**
+   * Clear all items from the cart
+   */
+  const clearCart = () => {
+    setCartItems({});
+    try {
+      localStorage.removeItem("cartItems");
+    } catch (error) {
+      console.error("Error clearing cart in localStorage:", error);
+    }
+  };
+
+  /**
+   * Get total number of items in the cart
+   */
+  const getCartCount = () => {
+    let totalCount = 0;
+    for (const itemId in cartItems) {
+      if (cartItems[itemId]) {
+        for (const size in cartItems[itemId]) {
+          try {
+            const count = Number(cartItems[itemId][size]);
+            if (count > 0) {
+              totalCount += count;
+            }
+          } catch (error) {
+            console.error(error);
+          }
+        }
+      }
+    }
+    return totalCount;
+  };
+
+  /**
+   * Calculate subtotal amount for all items in the cart
+   */
+  const getCartAmount = () => {
+    let totalAmount = 0;
+    for (const itemId in cartItems) {
+      const itemInfo = products.find(
+        (product) => String(product._id || product.id) === String(itemId)
+      );
+      if (itemInfo && cartItems[itemId]) {
+        for (const size in cartItems[itemId]) {
+          try {
+            const qty = Number(cartItems[itemId][size]);
+            if (qty > 0) {
+              totalAmount += Number(itemInfo.price || 0) * qty;
+            }
+          } catch (error) {
+            console.error(error);
+          }
+        }
+      }
+    }
+    return totalAmount;
+  };
+
+  const value = {
+    currency,
+    delivery_fee,
+    products,
+    setProducts,
+    productsLoading,
+    getProductsData,
+    restoreBackendProducts,
+    backendUrl,
+    navigate,
+    search,
+    setSearch,
+    showSearch,
+    setShowSearch,
+    addToCart,
+    updateQuantity,
+    clearCart,
+    cartItems,
+    setCartItems,
+    getCartCount,
+    getCartAmount,
+    stockOverrides,
+    fetchStockOverrides,
+  };
+
+  return (
+    <ShopContext.Provider value={value}>
+      {props.children}
+    </ShopContext.Provider>
+  );
+};
+
+export default ShopContextProvider;

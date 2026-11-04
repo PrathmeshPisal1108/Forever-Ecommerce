@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2874f0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title><%= title %> - Forever WebApp Backend API</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      code, pre, .font-mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[#f0f7ff] text-slate-800 flex flex-col justify-between selection:bg-blue-100 selection:text-blue-900">
+    
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-blue-100 shadow-xs">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0f3460] to-[#2874f0] flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-500/20">
+            F
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-base sm:text-lg font-black tracking-tight text-slate-900">FOREVER</span>
+              <span class="text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+                API Live
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium">Node.js Express &bull; MongoDB Cluster</p>
+          </div>
+        </div>
+
+        <!-- Client Device Badge -->
+        <div id="deviceBadge" class="hidden sm:flex items-center gap-2 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold text-[#2874f0]">
+          <span id="deviceIcon">💻</span>
+          <span id="deviceLabel">Desktop Client</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      
+      <!-- Hero Banner -->
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f3460] via-[#1a4a8d] to-[#2874f0] text-white p-6 sm:p-10 shadow-xl">
+        <div class="absolute -top-16 -right-16 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 space-y-3">
+          <span class="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-blue-100">
+            Progressive WebApp REST API Gateway
+          </span>
+          <h1 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
+            Backend Services for Forever WebApp
+          </h1>
+          <p class="text-blue-100 text-xs sm:text-base max-w-2xl leading-relaxed">
+            Optimized for all mobile phone models, tablets, and desktop devices. High-performance JSON endpoints powering authentication, catalog, carts, orders, and Gemini AI.
+          </p>
+          
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              MongoDB Connected
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+              ⚡ CORS Enabled for Mobile &amp; WebApp
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+              📱 PWA Offline Resilient
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Status Metric Cards (Grid Responsive 1 / 2 / 4 col) -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-100 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-2xl">📱</span>
+            <span class="text-[10px] font-black uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">100% Mobile Ready</span>
+          </div>
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide">Mobile Phones</h3>
+          <p class="text-sm sm:text-base font-black text-slate-900 mt-1">iOS &amp; Android PWA</p>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-100 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-2xl">📟</span>
+            <span class="text-[10px] font-black uppercase text-[#2874f0] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">Full Support</span>
+          </div>
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide">Tablets</h3>
+          <p class="text-sm sm:text-base font-black text-slate-900 mt-1">iPad &amp; Android Tabs</p>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-100 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-2xl">💻</span>
+            <span class="text-[10px] font-black uppercase text-[#2874f0] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">Ultra Wide</span>
+          </div>
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide">Desktop / Laptop</h3>
+          <p class="text-sm sm:text-base font-black text-slate-900 mt-1">4K &amp; Retina Ready</p>
+        </div>
+
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-blue-100 shadow-2xs">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-2xl">🤖</span>
+            <span class="text-[10px] font-black uppercase text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">AI Enabled</span>
+          </div>
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide">Gemini 2.5</h3>
+          <p class="text-sm sm:text-base font-black text-slate-900 mt-1">Smart Assistance</p>
+        </div>
+      </section>
+
+      <!-- Active Endpoints Overview -->
+      <section class="bg-white rounded-3xl border border-blue-100 p-5 sm:p-8 shadow-sm space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900">Active API Endpoints</h2>
+            <p class="text-xs text-slate-400">All routes accept JSON payloads and support bearer token authorization.</p>
+          </div>
+          <span class="text-xs font-bold text-[#2874f0] bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+            REST v1.0
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 text-xs font-mono">
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="px-2 py-0.5 bg-blue-100 text-[#2874f0] font-bold rounded text-[10px]">POST</span>
+              <span class="font-bold text-slate-800 truncate">/api/user/login</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">User Auth</span>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="px-2 py-0.5 bg-blue-100 text-[#2874f0] font-bold rounded text-[10px]">POST</span>
+              <span class="font-bold text-slate-800 truncate">/api/user/register</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">Registration</span>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded text-[10px]">GET</span>
+              <span class="font-bold text-slate-800 truncate">/api/product/list</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">Catalog</span>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded text-[10px]">GET</span>
+              <span class="font-bold text-slate-800 truncate">/api/cart/get</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">Cart Data</span>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="px-2 py-0.5 bg-blue-100 text-[#2874f0] font-bold rounded text-[10px]">POST</span>
+              <span class="font-bold text-slate-800 truncate">/api/order/place</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">Orders &amp; Payment</span>
+          </div>
+
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-2.5 truncate">
+              <span class="px-2 py-0.5 bg-purple-100 text-purple-800 font-bold rounded text-[10px]">POST</span>
+              <span class="font-bold text-slate-800 truncate">/api/ai/chat</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">Gemini Assistant</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-blue-100 py-6 text-center text-xs text-slate-400">
+      <div class="max-w-6xl mx-auto px-4">
+        <p>&copy; 2026 Forever Clothing Store. All rights reserved.</p>
+        <p class="mt-1 text-[11px] text-slate-400">Optimized for Mobile Phones, Tablets &amp; Desktop Progressive WebApps.</p>
+      </div>
+    </footer>
+
+    <!-- Client Detection Script -->
+    <script>
+      (function() {
+        const ua = navigator.userAgent;
+        const width = window.innerWidth;
+        const badge = document.getElementById('deviceBadge');
+        const icon = document.getElementById('deviceIcon');
+        const label = document.getElementById('deviceLabel');
+
+        if (/Mobi|Android/i.test(ua) || width < 640) {
+          icon.textContent = '📱';
+          label.textContent = 'Mobile Phone (' + width + 'px)';
+        } else if (/iPad|Tablet/i.test(ua) || (width >= 640 && width < 1024)) {
+          icon.textContent = '📟';
+          label.textContent = 'Tablet Device (' + width + 'px)';
+        } else {
+          icon.textContent = '💻';
+          label.textContent = 'Desktop (' + width + 'px)';
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+import React, { useEffect, useState } from "react";
+import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
+import { Routes, Route, Navigate } from "react-router-dom";
+
+import Add from "./pages/Add";
+import List from "./pages/List";
+import Orders from "./pages/Orders";
+import Login from "./components/Login";
+
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+// Flexible backend URL resolution for Create React App & other build setups
+export const backendUrl =
+  process.env.REACT_APP_BACKEND_URL ||
+  process.env.VITE_BACKEND_URL ||
+  process.env.BACKEND_URL ||
+  "http://localhost:5000";
+
+export const currency = process.env.REACT_APP_CURRENCY || "₹";
+
+const App = () => {
+  const [token, setToken] = useState(() => {
+    return localStorage.getItem("adminToken") || "";
+  });
+
+  useEffect(() => {
+    if (token) {
+      localStorage.setItem("adminToken", token);
+    } else {
+      localStorage.removeItem("adminToken");
+    }
+  }, [token]);
+
+  return (
+    <div className="bg-sky-50/30 min-h-screen text-slate-800 flex flex-col justify-between selection:bg-blue-100 selection:text-blue-900">
+      <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        theme="colored"
+      />
+
+      {token === "" ? (
+        <Login setToken={setToken} />
+      ) : (
+        <div className="flex flex-col min-h-screen w-full overflow-x-hidden">
+          {/* Top Navbar */}
+          <Navbar setToken={setToken} />
+
+          {/* Main Layout (Responsive Sidebar + Main Content) */}
+          <div className="flex flex-1 w-full">
+            {/* Sidebar (Desktop vertical / Mobile bottom bar) */}
+            <Sidebar />
+
+            {/* Dynamic Main Workspace with safe mobile padding */}
+            <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-8">
+              <Routes>
+                <Route path="/add" element={<Add token={token} />} />
+                <Route path="/list" element={<List token={token} />} />
+                <Route path="/orders" element={<Orders token={token} />} />
+                <Route path="/" element={<Navigate to="/add" replace />} />
+                <Route path="*" element={<Navigate to="/add" replace />} />
+              </Routes>
+            </main>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

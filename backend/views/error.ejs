@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <title>Error - Forever WebApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Plus Jakarta Sans', sans-serif; }
+      pre, code { font-family: 'JetBrains Mono', monospace; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[#f0f7ff] text-slate-800 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white rounded-3xl border border-blue-100 shadow-xl p-6 sm:p-8 text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-500 border border-rose-200 flex items-center justify-center mx-auto text-3xl font-black">
+        !
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+          <%= error.status || 500 %> Error
+        </span>
+        <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-2"><%= message || 'Something went wrong' %></h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">An unexpected condition occurred while processing your request.</p>
+      </div>
+
+      <% if (error.stack && typeof error.stack === 'string') { %>
+        <div class="text-left bg-slate-900 text-slate-200 p-4 rounded-2xl overflow-x-auto text-[11px] max-h-48 border border-slate-800">
+          <pre class="whitespace-pre-wrap"><%= error.stack %></pre>
+        </div>
+      <% } %>
+
+      <div class="pt-2">
+        <a href="/" class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#2874f0] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md hover:bg-blue-700 transition">
+          <span>← Back to Dashboard</span>
+        </a>
+      </div>
+    </div>
+  </body>
+</html>
