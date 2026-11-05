@@ -16,17 +16,21 @@ export const backendUrl =
   process.env.REACT_APP_BACKEND_URL ||
   process.env.VITE_BACKEND_URL ||
   process.env.BACKEND_URL ||
-  "http://localhost:5000";
+  "https://forever-ecommerce-kl7z.onrender.com";
 
 export const currency = process.env.REACT_APP_CURRENCY || "₹";
 
 const App = () => {
   const [token, setToken] = useState(() => {
-    return localStorage.getItem("adminToken") || "";
+    const saved = localStorage.getItem("adminToken");
+    if (!saved || saved === "null" || saved === "undefined") {
+      return "";
+    }
+    return saved.replace(/^["']|["']$/g, "").trim();
   });
 
   useEffect(() => {
-    if (token) {
+    if (token && token !== "null" && token !== "undefined") {
       localStorage.setItem("adminToken", token);
     } else {
       localStorage.removeItem("adminToken");
