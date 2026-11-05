@@ -1,12 +1,14 @@
 {
   "name": "backend",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
+  "main": "./bin/www",
   "scripts": {
-    "start": "nodemon ./bin/www"
+    "start": "node ./bin/www",
+    "dev": "nodemon ./bin/www",
+    "server": "nodemon ./bin/www"
   },
   "dependencies": {
-    "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
     "cookie-parser": "~1.4.4",
@@ -20,10 +22,12 @@
     "mongoose": "^9.9.5",
     "morgan": "~1.9.1",
     "multer": "^2.3.0",
-    "nodemon": "^3.1.14",
     "openai": "^7.30.0",
     "razorpay": "^2.9.8",
     "stripe": "^22.6.1",
     "validator": "^13.15.35"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }
