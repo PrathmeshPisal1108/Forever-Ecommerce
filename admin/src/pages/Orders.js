@@ -4,6 +4,14 @@ import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
 import { assets } from "../assets/assets";
 
+const resolveLiveBaseUrl = (url) => {
+  if (url) return url.replace(/\/+$/, "");
+  if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    return "http://localhost:5000";
+  }
+  return "https://forever-ecommerce-kl7z.onrender.com";
+};
+
 const STATUS_OPTIONS = [
   "Order Placed",
   "Packing",
@@ -49,10 +57,7 @@ const Orders = ({ token }) => {
     try {
       setLoading(true);
 
-      const baseUrl = (backendUrl || "http://localhost:5000").replace(
-        /\/+$/,
-        ""
-      );
+      const baseUrl = resolveLiveBaseUrl(backendUrl);
 
       const response = await axios.post(
         `${baseUrl}/api/order/list`,
@@ -125,10 +130,7 @@ const Orders = ({ token }) => {
     try {
       setUpdatingOrderId(orderId);
 
-      const baseUrl = (backendUrl || "http://localhost:5000").replace(
-        /\/+$/,
-        ""
-      );
+      const baseUrl = resolveLiveBaseUrl(backendUrl);
 
       const response = await axios.post(
         `${baseUrl}/api/order/status`,

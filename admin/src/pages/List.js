@@ -4,6 +4,14 @@ import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
 import { assets, products as assetProducts } from "../assets/assets";
 
+const resolveLiveBaseUrl = (url) => {
+  if (url) return url.replace(/\/+$/, "");
+  if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    return "http://localhost:5000";
+  }
+  return "https://forever-ecommerce-kl7z.onrender.com";
+};
+
 const STORAGE_STOCK_KEY = "forever_admin_stock_overrides";
 
 const COLLECTION_CATEGORIES = [
@@ -96,7 +104,7 @@ const List = ({ token }) => {
       const stockOverrides = getSavedStockOverrides();
       let backendProducts = [];
 
-      const baseUrl = (backendUrl || "http://localhost:5000").replace(/\/+$/, "");
+      const baseUrl = resolveLiveBaseUrl(backendUrl);
 
       try {
         const response = await axios.get(`${baseUrl}/api/product/list`);
@@ -202,10 +210,7 @@ const List = ({ token }) => {
 
       if (activeToken) {
         try {
-          const baseUrl = (backendUrl || "http://localhost:5000").replace(
-            /\/+$/,
-            ""
-          );
+          const baseUrl = resolveLiveBaseUrl(backendUrl);
           const response = await axios.post(
             `${baseUrl}/api/product/stock`,
             {
@@ -278,10 +283,7 @@ const List = ({ token }) => {
       );
 
       if (activeToken && targetProduct && !targetProduct.isAssetOnly) {
-        const baseUrl = (backendUrl || "http://localhost:5000").replace(
-          /\/+$/,
-          ""
-        );
+        const baseUrl = resolveLiveBaseUrl(backendUrl);
         const response = await axios.post(
           `${baseUrl}/api/product/remove`,
           { id },
@@ -332,7 +334,7 @@ const List = ({ token }) => {
       return img;
     }
 
-    const baseUrl = (backendUrl || "http://localhost:5000").replace(/\/+$/, "");
+    const baseUrl = resolveLiveBaseUrl(backendUrl);
     const clean = img.replace(/\\/g, "/").replace(/^\/+/, "");
 
     if (clean.startsWith("uploads/")) {

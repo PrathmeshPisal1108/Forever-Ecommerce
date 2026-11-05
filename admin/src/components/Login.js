@@ -39,7 +39,14 @@ const Login = ({ setToken }) => {
       setLoading(true);
 
       // Clean trailing slash from backend URL if present
-      const baseUrl = backendUrl ? backendUrl.replace(/\/+$/, "") : "";
+      const baseUrl = (
+        backendUrl ||
+        (typeof window !== "undefined" &&
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1")
+          ? "http://localhost:5000"
+          : "https://forever-ecommerce-kl7z.onrender.com")
+      ).replace(/\/+$/, "");
       const endpoint = `${baseUrl}/api/user/admin`;
 
       const response = await axios.post(
