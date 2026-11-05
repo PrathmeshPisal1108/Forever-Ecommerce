@@ -63,8 +63,6 @@ const allowedOrigins = [
   "http://localhost:3001",
   "http://localhost:3002",
   "http://localhost:5173",
-  "https://forever-admin-123.netlify.app",
-  "https://forever-blog.netlify.app",
 ];
 
 app.use(
