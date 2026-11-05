@@ -6,11 +6,23 @@ import axios from "axios";
 
 export const ShopContext = createContext();
 
-const backendUrl = (
-  process.env.REACT_APP_BACKEND_URL ||
-  process.env.VITE_BACKEND_URL ||
-  "http://localhost:5000"
-).replace(/\/+$/, "");
+const resolveBackendUrl = () => {
+  if (process.env.REACT_APP_BACKEND_URL) {
+    return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+  }
+  if (process.env.VITE_BACKEND_URL) {
+    return process.env.VITE_BACKEND_URL.replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://localhost:5000";
+    }
+  }
+  return "https://forever-ecommerce-kl7z.onrender.com";
+};
+
+const backendUrl = resolveBackendUrl();
 
 /**
  * Normalizes an image path to work seamlessly with frontend assets, backend uploads, and external URLs.

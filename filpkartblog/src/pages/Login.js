@@ -3,8 +3,24 @@ import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import logo from "../assets/logo.png";
 
-// Backend URL
-const backendUrl = process.env.REACT_APP_BACKEND_URL || "http://localhost:5000";
+// Backend URL: Auto-detects local vs live Render cloud backend
+const resolveBackendUrl = () => {
+  if (process.env.REACT_APP_BACKEND_URL) {
+    return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+  }
+  if (process.env.VITE_BACKEND_URL) {
+    return process.env.VITE_BACKEND_URL.replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://localhost:5000";
+    }
+  }
+  return "https://forever-ecommerce-kl7z.onrender.com";
+};
+
+const backendUrl = resolveBackendUrl();
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 const EyeIcon = () => (
@@ -193,7 +209,7 @@ const Login = () => {
         );
       } else if (error.request) {
         setErrorMessage(
-          "Cannot reach server. Ensure backend is running at http://localhost:5000",
+          `Cannot reach server. Connecting to ${backendUrl} failed. If using Render free tier, please wait 30 seconds for the backend service to wake up and try again.`
         );
       } else {
         setErrorMessage("Something went wrong. Please try again.");

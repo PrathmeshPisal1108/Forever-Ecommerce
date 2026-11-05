@@ -100,7 +100,13 @@ const PlaceOrder = () => {
   const navigate = contextNavigate || routerNavigate;
 
   const backendUrl = (
-    process.env.REACT_APP_BACKEND_URL || "http://localhost:5000"
+    process.env.REACT_APP_BACKEND_URL ||
+    process.env.VITE_BACKEND_URL ||
+    (typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1")
+      ? "http://localhost:5000"
+      : "https://forever-ecommerce-kl7z.onrender.com")
   ).replace(/\/+$/, "");
 
   // Device detection: Laptop/Desktop opens QR Scanner; Mobile opens Direct Bank Selection

@@ -3,6 +3,15 @@ import { Link, NavLink, useNavigate, useLocation, useSearchParams } from "react-
 import { ShopContext } from "../context/ShopContext";
 import { assets } from "../assets/assets";
 
+const backendUrl =
+  process.env.REACT_APP_BACKEND_URL ||
+  process.env.VITE_BACKEND_URL ||
+  (typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1")
+    ? "http://localhost:5000"
+    : "https://forever-ecommerce-kl7z.onrender.com");
+
 // ─── SVG Icon Components (crisp, consistent 24×24 viewBox) ─────────────────
 const SearchIcon = ({ className = "w-4 h-4" }) => (
   <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -556,7 +565,7 @@ const Navbar = () => {
                               userData.profileImage.startsWith("http://") ||
                               userData.profileImage.startsWith("https://")
                                 ? userData.profileImage
-                                : `http://localhost:5000${userData.profileImage.startsWith("/") ? "" : "/"}${userData.profileImage}`
+                                : `${backendUrl}${userData.profileImage.startsWith("/") ? "" : "/"}${userData.profileImage}`
                             }
                             alt={userData?.name || "User"}
                             className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0"

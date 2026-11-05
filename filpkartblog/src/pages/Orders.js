@@ -10,7 +10,13 @@ const Orders = () => {
   const currencySymbol = currency || "₹";
 
   const backendUrl =
-    process.env.REACT_APP_BACKEND_URL || "http://localhost:5000";
+    process.env.REACT_APP_BACKEND_URL ||
+    process.env.VITE_BACKEND_URL ||
+    (typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1")
+      ? "http://localhost:5000"
+      : "https://forever-ecommerce-kl7z.onrender.com");
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);

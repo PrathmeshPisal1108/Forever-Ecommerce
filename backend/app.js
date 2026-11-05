@@ -21,6 +21,9 @@ var aiRouter = require("./routes/aiRoutes");
 
 var app = express();
 
+// Enable trust proxy for Render / Cloudflare reverse proxies
+app.set("trust proxy", 1);
+
 // ======================================================
 // DNS RESOLUTION
 // ======================================================
@@ -69,36 +72,39 @@ const allowedOrigins = [
   "https://forever-ecommerce-kl7z.onrender.com",
   "https://forever-frontend-ga63.onrender.com",
   "https://forever-admin-2m64.onrender.com",
-  // // Netlify deployments
-  // "https://forever-blog.netlify.app",
-  // "https://forever-admin-123.netlify.app",
+  // Netlify deployments
+  "https://forever-blog.netlify.app",
+  "https://forever-admin-123.netlify.app",
   // Environment variables
   process.env.CLIENT_URL,
   process.env.ADMIN_URL,
 ].filter(Boolean);
 
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps, curl, Postman, PWA)
-      if (!origin) return callback(null, true);
+const corsOptions = {
+  origin: function (origin, callback) {
+    // Allow requests with no origin (mobile native apps, curl, Postman, PWA)
+    if (!origin) return callback(null, true);
 
-      // Allow explicit origin matches or local network IP addresses for mobile testing
-      if (
-        allowedOrigins.includes(origin) ||
-        /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/.test(origin)
-      ) {
-        return callback(null, true);
-      }
-
-      // In development allow any client
+    // Allow explicit matches, Render, Netlify, or local dev networks
+    if (
+      allowedOrigins.includes(origin) ||
+      /\.onrender\.com$/.test(origin) ||
+      /\.netlify\.app$/.test(origin) ||
+      /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/.test(origin)
+    ) {
       return callback(null, true);
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "token", "X-Requested-With", "Accept"],
-  })
-);
+    }
+
+    // Fallback: allow all in production/development to prevent mobile blocking
+    return callback(null, true);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "token", "X-Requested-With", "Accept"],
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 // ======================================================
 // DEVICE DETECTION MIDDLEWARE (MOBILE / TABLET / DESKTOP)
