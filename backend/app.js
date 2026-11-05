@@ -18,6 +18,7 @@ var productRouter = require("./routes/productRoute");
 var cartRouter = require("./routes/cartRoute");
 var orderRouter = require("./routes/orderRoute");
 var aiRouter = require("./routes/aiRoutes");
+
 var app = express();
 
 // ======================================================
@@ -59,18 +60,29 @@ app.use(logger("dev"));
 // ======================================================
 
 const allowedOrigins = [
+  // Local development
   "http://localhost:3000",
   "http://localhost:3001",
   "http://localhost:3002",
   "http://localhost:5173",
-];
+  // Render deployments
+  "https://forever-ecommerce-kl7z.onrender.com",
+  "https://forever-frontend-ga63.onrender.com",
+  "https://forever-admin-2m64.onrender.com",
+  // // Netlify deployments
+  // "https://forever-blog.netlify.app",
+  // "https://forever-admin-123.netlify.app",
+  // Environment variables
+  process.env.CLIENT_URL,
+  process.env.ADMIN_URL,
+].filter(Boolean);
 
 app.use(
   cors({
     origin: function (origin, callback) {
       // Allow requests with no origin (like mobile apps, curl, Postman, PWA)
       if (!origin) return callback(null, true);
-      
+
       // Allow explicit origin matches or local network IP addresses for mobile testing
       if (
         allowedOrigins.includes(origin) ||
@@ -78,7 +90,7 @@ app.use(
       ) {
         return callback(null, true);
       }
-      
+
       // In development allow any client
       return callback(null, true);
     },
