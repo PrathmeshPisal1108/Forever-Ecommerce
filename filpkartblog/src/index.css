@@ -5,20 +5,24 @@
 @tailwind utilities;
 
 :root {
-  --theme-bg: #f0f7ff;
+  --theme-bg: #f4f7fb;
   --theme-surface: #ffffff;
-  --theme-primary: #2874f0;
-  --theme-secondary: #0b57d0;
-  --theme-accent: #ffe500;
+  --theme-primary: #2563eb;
+  --theme-secondary: #1d4ed8;
+  --theme-accent: #f59e0b;
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
-  background-color: #f0f7ff;
-  color: #1f2937;
-  font-family: 'Outfit', sans-serif;
+  background-color: var(--theme-bg);
+  color: #1e293b;
+  font-family: 'Outfit', 'Inter', sans-serif;
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
@@ -31,32 +35,69 @@ body {
 }
 
 * {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Outfit', 'Inter', sans-serif;
   box-sizing: border-box;
 }
 
 ::selection {
-  background-color: #2874f0;
+  background-color: #2563eb;
   color: #ffffff;
 }
 
-/* Custom Flipkart Styled Scrollbar */
+/* Smooth Shimmer Skeleton Effect */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #e2e8f0 25%,
+    #f1f5f9 50%,
+    #e2e8f0 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s infinite linear;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Smooth Page Transition */
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: pageFadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Custom Modern Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f0f7ff;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #bfdbfe;
+  background: #cbd5e1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2874f0;
+  background: #2563eb;
 }
 
 /* Hide scrollbar for smooth horizontal swipe on mobile */

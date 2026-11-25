@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState, useMemo, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import ProductItem from "../components/ProductItem";
+import ProductSkeleton from "../components/ProductSkeleton";
 import { ShopContext } from "../context/ShopContext";
 import { products as defaultAssetProducts } from "../assets/assets";
 
@@ -1392,12 +1393,7 @@ const Collection = () => {
                 PRODUCTS GRID
             ========================================= */}
             {productsLoading ? (
-              <div className="bg-white rounded-xl p-16 text-center border border-gray-200/80 shadow-2xs">
-                <div className="w-10 h-10 border-4 border-[#2874f0] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                <p className="text-sm font-semibold text-gray-600">
-                  Loading catalog...
-                </p>
-              </div>
+              <ProductSkeleton count={8} />
             ) : paginatedProducts.length > 0 ? (
               <div
                 className={`grid gap-2 sm:gap-3.5 md:gap-4 ${
