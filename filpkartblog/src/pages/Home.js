@@ -7,7 +7,7 @@ import NewsletterBox from "../components/NewsletterBox";
 
 const Home = () => {
   // ========================================================
-  // 1. MODERN FASHION & LIFESTYLE HERO BANNER SLIDES
+  // 1. FULL-WIDTH FASHION & LIFESTYLE HERO BANNER SLIDES
   // ========================================================
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
 
@@ -76,7 +76,7 @@ const Home = () => {
   }, [heroSlides.length]);
 
   // ========================================================
-  // 2. ATTRACTIVE MEN'S, WOMEN'S & KIDS' FASHION CATEGORIES
+  // 2. SHOP MEN, WOMEN AND KIDS CATEGORY SECTIONS
   // ========================================================
   const fashionCategories = [
     {
@@ -90,6 +90,7 @@ const Home = () => {
       link: "/collection?category=Men",
       accent: "from-slate-950/90 via-slate-900/45 to-transparent",
       pillBg: "bg-blue-600",
+      subcategories: ["Casual Shirts", "Jeans", "T-Shirts", "Jackets", "Footwear"],
     },
     {
       id: "women",
@@ -102,6 +103,7 @@ const Home = () => {
       link: "/collection?category=Women",
       accent: "from-rose-950/90 via-slate-900/45 to-transparent",
       pillBg: "bg-rose-600",
+      subcategories: ["Dresses", "Tops & Tees", "Ethnic Wear", "Handbags", "Heels"],
     },
     {
       id: "kids",
@@ -114,11 +116,76 @@ const Home = () => {
       link: "/collection?category=Kids",
       accent: "from-indigo-950/90 via-slate-900/45 to-transparent",
       pillBg: "bg-amber-500 text-slate-950",
+      subcategories: ["Boys Clothing", "Girls Dresses", "Baby Care", "Toys & Games", "Shoes"],
     },
   ];
 
   // ========================================================
-  // 3. TOP DEALS ON TECH CAROUSEL
+  // 3. BRAND HIGHLIGHTS / PARTNER BRANDS
+  // ========================================================
+  const featuredBrands = [
+    { name: "Nike", tag: "Sport & Street", emoji: "⚡" },
+    { name: "Levi's", tag: "Original Denim", emoji: "👖" },
+    { name: "Zara", tag: "European Runway", emoji: "👗" },
+    { name: "Puma", tag: "Active Fitness", emoji: "🐆" },
+    { name: "H&M", tag: "Conscious Fashion", emoji: "🌿" },
+    { name: "Samsung", tag: "Galaxy Innovation", emoji: "📱" },
+    { name: "Apple", tag: "Pro Performance", emoji: "🍎" },
+    { name: "Sony", tag: "Master Audio", emoji: "🎧" },
+  ];
+
+  // ========================================================
+  // 4. VERIFIED CUSTOMER REVIEWS
+  // ========================================================
+  const customerReviews = [
+    {
+      id: 1,
+      name: "Aarav Sharma",
+      location: "Mumbai, Maharashtra",
+      rating: 5,
+      date: "Verified Buyer • 2 days ago",
+      bought: "Urban Tailored Slim Fit Shirt",
+      comment:
+        "The fabric quality and fit are outstanding! Dispatched in 24 hours with Forever Assured packaging. Truly feels premium at a fraction of mall prices.",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop",
+    },
+    {
+      id: 2,
+      name: "Priya Patel",
+      location: "Ahmedabad, Gujarat",
+      rating: 5,
+      date: "Verified Buyer • 4 days ago",
+      bought: "Boho Summer Floral Dress",
+      comment:
+        "Ordered for a weekend party and got compliments all evening! The stitching is neat and color is identical to the catalog pictures. 10/10 recommended!",
+      avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop",
+    },
+    {
+      id: 3,
+      name: "Rohan Verma",
+      location: "Bangalore, Karnataka",
+      rating: 5,
+      date: "Verified Buyer • 1 week ago",
+      bought: "Samsung Galaxy S25 5G",
+      comment:
+        "Smooth exchange discount and instant UPI payment. Received the 100% genuine sealed box with warranty card inside. Customer support is very responsive.",
+      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=200&auto=format&fit=crop",
+    },
+    {
+      id: 4,
+      name: "Ananya Gupta",
+      location: "New Delhi",
+      rating: 5,
+      date: "Verified Buyer • 1 week ago",
+      bought: "Kids Cotton Casual 2-Piece Set",
+      comment:
+        "Super gentle on sensitive skin! My 4-year-old loves wearing it. After multiple machine washes, no shrinkage or fading. Will buy more colors for sure.",
+      avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=200&auto=format&fit=crop",
+    },
+  ];
+
+  // ========================================================
+  // 5. TOP DEALS ON TECH CAROUSEL
   // ========================================================
   const techDeals = [
     {
@@ -208,102 +275,48 @@ const Home = () => {
   };
 
   return (
-    <div className="bg-[#f4f7fb] min-h-screen text-slate-800 w-full">
-      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 md:px-8 lg:px-12 py-4 sm:py-6 space-y-6 sm:space-y-10">
-        {/* =========================================================
-            1. MODERN FASHION & LIFESTYLE HERO BANNER
-        ========================================================= */}
-        <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/80">
-          {heroSlides.map((slide, index) => {
-            const isActive = index === currentHeroSlide;
-            if (!isActive) return null;
-            return (
-              <div
-                key={slide.id}
-                className={`relative w-full bg-gradient-to-br ${slide.bgGradient} text-white min-h-[280px] sm:min-h-[380px] md:min-h-[450px] flex flex-col sm:flex-row items-center justify-between p-5 sm:p-10 md:p-14 gap-6 animate-fade-in`}
-              >
-                {/* Decorative ambient glow */}
-                <div className="absolute -top-24 -left-24 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
+    <div className="bg-[#f4f7fb] min-h-screen text-slate-800 w-full overflow-hidden">
+      {/* =========================================================
+          1. FULL-WIDTH FASHION HERO BANNER
+      ========================================================= */}
+      <section className="w-full relative overflow-hidden bg-slate-950 shadow-2xl border-b border-slate-800">
+        {heroSlides.map((slide, index) => {
+          const isActive = index === currentHeroSlide;
+          if (!isActive) return null;
+          return (
+            <div
+              key={slide.id}
+              className={`relative w-full bg-gradient-to-br ${slide.bgGradient} text-white min-h-[340px] sm:min-h-[440px] md:min-h-[520px] flex flex-col sm:flex-row items-center justify-between p-6 sm:p-12 md:p-16 lg:p-20 gap-8 animate-fade-in max-w-[1600px] mx-auto`}
+            >
+              {/* Decorative ambient background glows */}
+              <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
 
-                {/* Left Content */}
-                <div className="w-full sm:max-w-xl z-10 space-y-3 sm:space-y-4 text-center sm:text-left">
-                  <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
-                    <span className="text-[11px] sm:text-xs font-extrabold tracking-[0.18em] text-slate-300 uppercase">
-                      {slide.brand}
-                    </span>
-                    <span className="text-[10px] sm:text-[11px] font-bold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full shadow-xs">
-                      {slide.tag}
-                    </span>
-                    <span className="sm:hidden inline-flex items-center gap-1 bg-white/15 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-white/20">
-                      ★ Forever Assured
-                    </span>
-                  </div>
-
-                  <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
-                    {slide.title}
-                  </h1>
-
-                  <div className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#fde047] tracking-tight">
-                    {slide.price}
-                  </div>
-
-                  {/* Mobile Hero Image */}
-                  <div className="sm:hidden relative w-full my-2 flex items-center justify-center">
-                    <div className="relative rounded-2xl bg-white/10 backdrop-blur-md p-2 border border-white/20 shadow-lg w-full max-w-[300px] aspect-[16/10] overflow-hidden">
-                      <img
-                        src={slide.image}
-                        alt={slide.title}
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src =
-                            "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop";
-                        }}
-                        className="h-full w-full object-cover rounded-xl"
-                      />
-                      <div className="absolute bottom-2.5 right-2.5 bg-slate-950/75 backdrop-blur-sm text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-lg border border-white/15">
-                        {slide.badge}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Desktop/Tablet Highlight Box */}
-                  <div className="hidden sm:inline-block bg-white/10 backdrop-blur-md rounded-xl p-3 sm:p-3.5 border border-white/15">
-                    <p className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-                      <span className="text-amber-400">★</span> {slide.badge}
-                    </p>
-                    <p className="text-xs text-slate-300 mt-0.5">
-                      {slide.subBadge}
-                    </p>
-                  </div>
-
-                  {/* CTA Buttons with smooth hover */}
-                  <div className="pt-1.5 flex items-center justify-center sm:justify-start gap-3 flex-wrap">
-                    <Link
-                      to={slide.primaryLink}
-                      className="group bg-[#2563eb] hover:bg-blue-500 text-white font-bold text-xs sm:text-sm px-5 sm:px-7 py-3 rounded-xl shadow-lg shadow-blue-600/30 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center gap-2"
-                    >
-                      <span>{slide.primaryLabel}</span>
-                      <span className="group-hover:translate-x-1 transition-transform duration-300">
-                        →
-                      </span>
-                    </Link>
-                    <Link
-                      to={slide.secondaryLink}
-                      className="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl border border-white/25 hover:border-white/50 backdrop-blur-sm hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
-                    >
-                      {slide.secondaryLabel}
-                    </Link>
-                  </div>
-
-                  <p className="text-[10px] sm:text-[11px] text-slate-400 pt-0.5">
-                    {slide.disclaimer}
-                  </p>
+              {/* Left Content */}
+              <div className="w-full sm:max-w-xl md:max-w-2xl z-10 space-y-3.5 sm:space-y-5 text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
+                  <span className="text-[11px] sm:text-xs font-black tracking-[0.2em] text-slate-300 uppercase">
+                    {slide.brand}
+                  </span>
+                  <span className="text-[10px] sm:text-xs font-bold bg-amber-400 text-slate-950 px-3 py-0.5 rounded-full shadow-xs">
+                    {slide.tag}
+                  </span>
+                  <span className="inline-flex items-center gap-1 bg-white/15 text-white text-[10px] sm:text-xs font-bold px-3 py-0.5 rounded-full border border-white/20">
+                    ★ Forever Assured
+                  </span>
                 </div>
 
-                {/* Right Image Container (Tablet & Desktop) */}
-                <div className="hidden sm:flex relative items-center justify-center flex-1 max-w-md lg:max-w-lg h-full">
-                  <div className="relative group w-full aspect-[4/3] rounded-2xl overflow-hidden border border-white/20 shadow-2xl">
+                <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
+                  {slide.title}
+                </h1>
+
+                <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#fde047] tracking-tight">
+                  {slide.price}
+                </div>
+
+                {/* Mobile Hero Image */}
+                <div className="sm:hidden relative w-full my-2 flex items-center justify-center">
+                  <div className="relative rounded-2xl bg-white/10 backdrop-blur-md p-2 border border-white/20 shadow-lg w-full max-w-[320px] aspect-[16/10] overflow-hidden">
                     <img
                       src={slide.image}
                       alt={slide.title}
@@ -312,75 +325,130 @@ const Home = () => {
                         e.target.src =
                           "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop";
                       }}
-                      className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                      className="h-full w-full object-cover rounded-xl"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute top-3 right-3 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 text-[11px] font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1">
-                      <span>★</span>
-                      <span>Forever ASSURED</span>
+                    <div className="absolute bottom-2.5 right-2.5 bg-slate-950/80 backdrop-blur-sm text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-lg border border-white/15">
+                      {slide.badge}
                     </div>
                   </div>
                 </div>
 
-                {/* Slider Prev / Next Controls (Desktop) */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCurrentHeroSlide(
-                      (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
-                    )
-                  }
-                  aria-label="Previous Slide"
-                  className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md items-center justify-center text-white text-lg transition-all hover:scale-110 active:scale-95 cursor-pointer z-20"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCurrentHeroSlide((prev) => (prev + 1) % heroSlides.length)
-                  }
-                  aria-label="Next Slide"
-                  className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md items-center justify-center text-white text-lg transition-all hover:scale-110 active:scale-95 cursor-pointer z-20"
-                >
-                  ›
-                </button>
+                {/* Desktop/Tablet Highlight Box */}
+                <div className="hidden sm:inline-block bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 max-w-lg">
+                  <p className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                    <span className="text-amber-400">★</span> {slide.badge}
+                  </p>
+                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                    {slide.subBadge}
+                  </p>
+                </div>
 
-                {/* Slider Indicators */}
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
-                  {heroSlides.map((_, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setCurrentHeroSlide(i)}
-                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                        currentHeroSlide === i
-                          ? "w-8 bg-amber-400"
-                          : "w-2 bg-white/40 hover:bg-white/75"
-                      }`}
-                      aria-label={`Slide ${i + 1}`}
-                    />
-                  ))}
+                {/* CTA Buttons with smooth hover */}
+                <div className="pt-2 flex items-center justify-center sm:justify-start gap-3.5 flex-wrap">
+                  <Link
+                    to={slide.primaryLink}
+                    className="group bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm px-6 sm:px-8 py-3.5 rounded-xl shadow-lg shadow-blue-600/35 hover:shadow-blue-500/50 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center gap-2"
+                  >
+                    <span>{slide.primaryLabel}</span>
+                    <span className="group-hover:translate-x-1 transition-transform duration-300">
+                      →
+                    </span>
+                  </Link>
+                  <Link
+                    to={slide.secondaryLink}
+                    className="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-xl border border-white/25 hover:border-white/50 backdrop-blur-sm hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
+                  >
+                    {slide.secondaryLabel}
+                  </Link>
+                </div>
+
+                <p className="text-[10px] sm:text-xs text-slate-400 pt-1">
+                  {slide.disclaimer}
+                </p>
+              </div>
+
+              {/* Right Image Container (Tablet & Desktop) */}
+              <div className="hidden sm:flex relative items-center justify-center flex-1 max-w-md lg:max-w-xl h-full">
+                <div className="relative group w-full aspect-[4/3] rounded-3xl overflow-hidden border border-white/20 shadow-2xl">
+                  <img
+                    src={slide.image}
+                    alt={slide.title}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src =
+                        "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop";
+                    }}
+                    className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute top-4 right-4 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 text-xs font-black px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
+                    <span>★</span>
+                    <span>Forever ASSURED</span>
+                  </div>
                 </div>
               </div>
-            );
-          })}
-        </section>
 
+              {/* Slider Prev / Next Controls (Desktop) */}
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentHeroSlide(
+                    (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
+                  )
+                }
+                aria-label="Previous Slide"
+                className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md items-center justify-center text-white text-xl transition-all hover:scale-110 active:scale-95 cursor-pointer z-20"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentHeroSlide((prev) => (prev + 1) % heroSlides.length)
+                }
+                aria-label="Next Slide"
+                className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md items-center justify-center text-white text-xl transition-all hover:scale-110 active:scale-95 cursor-pointer z-20"
+              >
+                ›
+              </button>
+
+              {/* Slider Indicators */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20">
+                {heroSlides.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setCurrentHeroSlide(i)}
+                    className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      currentHeroSlide === i
+                        ? "w-9 bg-amber-400"
+                        : "w-2.5 bg-white/40 hover:bg-white/75"
+                    }`}
+                    aria-label={`Slide ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* Main Container */}
+      <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 md:px-8 lg:px-12 py-6 sm:py-10 space-y-8 sm:space-y-14">
         {/* =========================================================
-            2. ATTRACTIVE MEN'S, WOMEN'S & KIDS' FASHION CATEGORIES
+            2. SHOP MEN, WOMEN AND KIDS CATEGORY SECTIONS
         ========================================================= */}
-        <section className="space-y-4 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+        <section className="space-y-5 sm:space-y-7">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-blue-600 bg-blue-50 border border-blue-100 px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-blue-600 bg-blue-50 border border-blue-100 px-3.5 py-1 rounded-full">
                 ✨ Style For Everyone
               </span>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 mt-2 tracking-tight">
-                Shop by <span className="text-blue-600">Fashion Category</span>
+              <h2 className="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 mt-2 tracking-tight">
+                Shop Men, Women &amp; <span className="text-blue-600">Kids Collections</span>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Handpicked seasonal collections for Men, Women &amp; Kids with up to 60% off.
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                Handpicked seasonal outfits, casual daily wear, and trendsetting accessories with up to 60% off.
               </p>
             </div>
             <Link
@@ -392,57 +460,76 @@ const Home = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 md:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
             {fashionCategories.map((cat) => (
-              <Link
+              <div
                 key={cat.id}
-                to={cat.link}
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="group relative rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[4/5] md:aspect-[4/4] shadow-md hover:shadow-2xl border border-slate-200/80 transition-all duration-500 hover:-translate-y-1.5 block"
+                className="group relative rounded-3xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-200/90 transition-all duration-500 hover:-translate-y-2 bg-white flex flex-col"
               >
-                {/* Consistent Aspect Ratio Image with Hover Zoom */}
-                <img
-                  src={cat.image}
-                  alt={cat.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover object-top transform group-hover:scale-110 transition-transform duration-700 ease-out"
-                />
+                {/* Image Container with Consistent Aspect Ratio */}
+                <Link
+                  to={cat.link}
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden block"
+                >
+                  <img
+                    src={cat.image}
+                    alt={cat.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top transform group-hover:scale-110 transition-transform duration-700 ease-out"
+                  />
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-t ${cat.accent} transition-opacity duration-300`}
+                  />
 
-                {/* Smooth Gradient Overlay */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-t ${cat.accent} transition-opacity duration-300`}
-                />
-
-                {/* Top Discount / New Badge */}
-                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                  <span
-                    className={`${cat.pillBg} text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-md`}
-                  >
-                    {cat.badge}
-                  </span>
-                  <span className="bg-white/90 backdrop-blur-sm text-slate-900 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full shadow-xs">
-                    {cat.itemCount}
-                  </span>
-                </div>
-
-                {/* Bottom Content */}
-                <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 md:p-6 text-white space-y-1.5">
-                  <h3 className="text-lg sm:text-xl md:text-2xl font-black tracking-tight group-hover:text-amber-300 transition-colors">
-                    {cat.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-200 line-clamp-1 font-medium">
-                    {cat.subtitle}
-                  </p>
-                  <div className="pt-1.5">
-                    <span className="inline-flex items-center gap-1.5 bg-white text-slate-900 group-hover:bg-blue-600 group-hover:text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition-all duration-300">
-                      <span>Shop Now</span>
-                      <span className="group-hover:translate-x-1 transition-transform duration-300">
-                        →
-                      </span>
+                  {/* Top Badges */}
+                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                    <span
+                      className={`${cat.pillBg} text-white text-[10px] sm:text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md`}
+                    >
+                      {cat.badge}
+                    </span>
+                    <span className="bg-white/95 backdrop-blur-sm text-slate-900 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full shadow-xs">
+                      {cat.itemCount}
                     </span>
                   </div>
+
+                  {/* Title overlay on image */}
+                  <div className="absolute bottom-3 left-4 right-4 text-white">
+                    <h3 className="text-xl sm:text-2xl font-black tracking-tight group-hover:text-amber-300 transition-colors">
+                      {cat.title}
+                    </h3>
+                    <p className="text-xs text-slate-200 line-clamp-1 mt-0.5">
+                      {cat.subtitle}
+                    </p>
+                  </div>
+                </Link>
+
+                {/* Subcategory Pills & Quick CTA */}
+                <div className="p-4 sm:p-5 bg-white flex-1 flex flex-col justify-between space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {cat.subcategories.map((sub, sIdx) => (
+                      <Link
+                        key={sIdx}
+                        to={`/collection?category=${cat.title.split(" ")[0]}&subCategory=${encodeURIComponent(sub)}`}
+                        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                        className="text-[11px] font-semibold text-slate-600 bg-slate-50 hover:bg-blue-50 hover:text-blue-600 border border-slate-200/80 px-2.5 py-1 rounded-lg transition-colors"
+                      >
+                        {sub}
+                      </Link>
+                    ))}
+                  </div>
+
+                  <Link
+                    to={cat.link}
+                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-slate-900 group-hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl shadow-xs transition-all duration-300"
+                  >
+                    <span>Explore {cat.title}</span>
+                    <span className="group-hover:translate-x-1 transition-transform">→</span>
+                  </Link>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </section>
@@ -450,14 +537,13 @@ const Home = () => {
         {/* =========================================================
             3. "TOP DEALS ON TECH" CAROUSEL
         ========================================================= */}
-        <section className="bg-gradient-to-r from-[#2563eb] via-[#1d4ed8] to-[#1e40af] rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-xl relative overflow-hidden">
-          {/* Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-blue-400/35 gap-2">
+        <section className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-800 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden">
+          <div className="flex items-center justify-between pb-3.5 border-b border-blue-400/35 gap-2">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <span className="text-xl sm:text-2xl shrink-0">⚡</span>
+              <span className="text-2xl sm:text-3xl shrink-0">⚡</span>
               <div className="min-w-0">
                 <h2 className="text-base sm:text-xl md:text-2xl font-black tracking-tight text-white truncate">
-                  Top Deals on Tech
+                  Top Deals on Tech &amp; Gadgets
                 </h2>
                 <p className="text-xs sm:text-sm text-blue-100 font-medium truncate">
                   Smartphones, Laptops, 4K TVs, Soundbars &amp; Wearables
@@ -491,19 +577,17 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Cards Horizontal Carousel */}
           <div
             ref={techScrollRef}
-            className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto scrollbar-none pt-4 pb-1.5 touch-pan-x"
+            className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto scrollbar-none pt-4 pb-2 touch-pan-x"
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             {techDeals.map((item) => (
               <Link
                 key={item.id}
                 to={`/product/${item.id}`}
-                className="shrink-0 w-40 sm:w-48 md:w-52 bg-white rounded-2xl p-3 text-slate-800 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group active:scale-[0.98]"
+                className="shrink-0 w-44 sm:w-52 bg-white rounded-2xl p-3 text-slate-800 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group active:scale-[0.98]"
               >
-                {/* Consistent Square Image Box */}
                 <div className="relative aspect-square w-full bg-slate-50 rounded-xl p-2.5 flex items-center justify-center overflow-hidden mb-2.5 border border-slate-100">
                   <span className="absolute top-1.5 left-1.5 z-10 bg-blue-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">
                     {item.badge}
@@ -516,7 +600,6 @@ const Home = () => {
                   />
                 </div>
 
-                {/* Details */}
                 <div className="text-center space-y-1">
                   <p className="text-xs sm:text-sm font-bold text-slate-900 truncate group-hover:text-blue-600 transition-colors">
                     {item.name}
@@ -536,42 +619,127 @@ const Home = () => {
         </section>
 
         {/* =========================================================
-            4. VALUE PROPS / TRUST BADGES
+            4. NEW ARRIVALS SECTION
         ========================================================= */}
-        <section className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-center">
-            {[
-              { icon: "🏷️", title: "100% Genuine", desc: "Direct brand warranty" },
-              { icon: "🚚", title: "Free & Fast Delivery", desc: "On all Assured orders" },
-              { icon: "🔄", title: "7-Day Easy Return", desc: "Hassle-free replacement" },
-              { icon: "🛡️", title: "24x7 Customer Help", desc: "Instant dedicated chat" },
-            ].map((badge, idx) => (
-              <div
-                key={idx}
-                className="flex flex-col items-center justify-center p-3 sm:p-4 bg-slate-50/80 hover:bg-blue-50/60 rounded-xl border border-slate-100 hover:border-blue-200 transition-all duration-300"
+        <LatestCollection />
+
+        {/* =========================================================
+            5. BEST SELLERS SECTION
+        ========================================================= */}
+        <BestSeller />
+
+        {/* =========================================================
+            6. BRAND HIGHLIGHTS / PARTNER BRANDS
+        ========================================================= */}
+        <section className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+                ⭐ Official Brand Partners
+              </span>
+              <h2 className="text-lg sm:text-2xl font-black text-slate-900 mt-1.5 tracking-tight">
+                Top Brand Highlights
+              </h2>
+            </div>
+            <p className="text-xs text-slate-500 sm:text-right max-w-sm">
+              100% Genuine products directly sourced from verified brand stores with Forever Assured warranty.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
+            {featuredBrands.map((brand, i) => (
+              <Link
+                key={i}
+                to={`/collection?search=${encodeURIComponent(brand.name)}`}
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="group flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-slate-50/70 hover:bg-blue-50 border border-slate-100 hover:border-blue-300 transition-all duration-300 hover:-translate-y-1"
               >
-                <span className="text-2xl mb-1.5">{badge.icon}</span>
-                <p className="text-xs sm:text-sm font-bold text-slate-900">{badge.title}</p>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">{badge.desc}</p>
+                <span className="text-2xl sm:text-3xl mb-1 group-hover:scale-110 transition-transform">
+                  {brand.emoji}
+                </span>
+                <span className="text-xs sm:text-sm font-black text-slate-800 group-hover:text-blue-600 transition-colors">
+                  {brand.name}
+                </span>
+                <span className="text-[9.5px] text-slate-400 font-medium text-center truncate w-full mt-0.5">
+                  {brand.tag}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* =========================================================
+            7. CUSTOMER REVIEWS & COMMUNITY TESTIMONIALS
+        ========================================================= */}
+        <section className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                💬 Real Customer Experiences
+              </span>
+              <h2 className="text-xl sm:text-3xl font-black text-slate-900 mt-2 tracking-tight">
+                Loved by <span className="text-blue-600">2.5M+ Happy Shoppers</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                4.8 / 5 Average Customer Rating across 25,000+ verified purchases nationwide.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs self-start sm:self-auto">
+              <span className="text-amber-400 text-sm">★★★★★</span>
+              <span>4.8 / 5 Rating</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {customerReviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-3.5"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1 text-amber-400 text-sm">
+                      {"★".repeat(rev.rating)}
+                    </div>
+                    <span className="text-[9.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 flex items-center gap-0.5">
+                      <span>✓</span> Verified
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed italic">
+                    "{rev.comment}"
+                  </p>
+
+                  <div className="bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1 text-[10.5px] font-semibold text-slate-500 truncate">
+                    🏷️ {rev.bought}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 flex items-center gap-2.5">
+                  <img
+                    src={rev.avatar}
+                    alt={rev.name}
+                    className="w-9 h-9 rounded-full object-cover border border-blue-200 shadow-2xs"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">{rev.name}</p>
+                    <p className="text-[10px] text-slate-400 truncate">{rev.location}</p>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
         {/* =========================================================
-            5. LATEST COLLECTIONS
-        ========================================================= */}
-        <LatestCollection />
-
-        {/* =========================================================
-            6. BESTSELLERS SECTION
-        ========================================================= */}
-        <BestSeller />
-
-        {/* =========================================================
-            7. STORE POLICIES & NEWSLETTER
+            8. STORE POLICIES & VALUE PROPS
         ========================================================= */}
         <OurPolicy />
+
+        {/* =========================================================
+            9. NEWSLETTER SUBSCRIPTION
+        ========================================================= */}
         <NewsletterBox />
       </div>
     </div>

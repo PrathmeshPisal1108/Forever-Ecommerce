@@ -1,22 +1,35 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import logo from "../assets/logo.png";
 
-// Backend URL: Auto-detects local vs live Render cloud backend
+// Backend URL: Bulletproof resolver - NEVER uses localhost on live/mobile domains
 const resolveBackendUrl = () => {
-  if (process.env.REACT_APP_BACKEND_URL) {
-    return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
-  }
-  if (process.env.VITE_BACKEND_URL) {
-    return process.env.VITE_BACKEND_URL.replace(/\/+$/, "");
-  }
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
-    if (host === "localhost" || host === "127.0.0.1") {
-      return "http://localhost:5000";
+    const isLocalhost =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.startsWith("192.168.") ||
+      host.startsWith("10.");
+
+    if (!isLocalhost) {
+      if (
+        process.env.REACT_APP_BACKEND_URL &&
+        !process.env.REACT_APP_BACKEND_URL.includes("localhost")
+      ) {
+        return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+      }
+      return "https://forever-ecommerce-kl7z.onrender.com";
     }
+
+    if (process.env.REACT_APP_BACKEND_URL) {
+      return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+    }
+    return "http://localhost:5000";
   }
+
   return "https://forever-ecommerce-kl7z.onrender.com";
 };
 
@@ -104,6 +117,41 @@ const Login = () => {
   const [focusedField, setFocusedField] = useState("");
 
   const [formData, setFormData] = useState({ name: "", email: "", password: "" });
+  const [serverWaking, setServerWaking] = useState(false);
+
+  // Proactively ping cloud backend on mount to wake Render free tier instance if asleep
+  useEffect(() => {
+    let active = true;
+    const pingServer = async () => {
+      try {
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Server cold start")), 4000)
+        );
+        await Promise.race([
+          axios.get(`${backendUrl}/`, { timeout: 3500 }),
+          timeoutPromise,
+        ]);
+        if (active) setServerWaking(false);
+      } catch {
+        // If slow, it means Render is waking up from sleep
+        if (active && backendUrl.includes("onrender.com")) {
+          setServerWaking(true);
+          // Ping again until awake
+          setTimeout(() => {
+            if (active) {
+              axios.get(`${backendUrl}/`).then(() => {
+                if (active) setServerWaking(false);
+              }).catch(() => {});
+            }
+          }, 8000);
+        }
+      }
+    };
+    pingServer();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ── Input class helper (text-base on mobile to avoid iOS Safari zoom, text-sm on sm+) ─────────────────────
   const inputClass = (field) =>
@@ -290,11 +338,34 @@ const Login = () => {
 
           {/* ── Form ── */}
           <form onSubmit={onSubmitHandler} noValidate>
+            {/* Server Waking Up Notice */}
+            {serverWaking && !errorMessage && (
+              <div className="mb-4 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-800 animate-fadeIn">
+                <Spinner />
+                <span className="font-semibold leading-relaxed">
+                  Connecting to cloud server... Render free tier takes ~30s on first load.
+                </span>
+              </div>
+            )}
+
             {/* Error Banner */}
             {errorMessage && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-700 animate-fadeIn">
-                <AlertIcon />
-                <span className="font-semibold leading-relaxed">{errorMessage}</span>
+              <div className="mb-4 rounded-xl border border-red-200 bg-red-50/90 p-3.5 text-xs text-red-700 animate-fadeIn">
+                <div className="flex items-start gap-2.5">
+                  <AlertIcon />
+                  <div className="flex-1">
+                    <span className="font-semibold leading-relaxed">{errorMessage}</span>
+                    {errorMessage.includes("Cannot reach server") && (
+                      <button
+                        type="button"
+                        onClick={onSubmitHandler}
+                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-xs transition active:scale-95 cursor-pointer"
+                      >
+                        🔄 Retry Connection
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
 

@@ -5,8 +5,23 @@ import { toast } from "react-toastify";
 import { assets, products as assetProducts } from "../assets/assets";
 
 const resolveLiveBaseUrl = (url) => {
-  if (url) return url.replace(/\/+$/, "");
-  if (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    const isLocalhost =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.startsWith("192.168.") ||
+      host.startsWith("10.");
+
+    if (!isLocalhost) {
+      if (url && !url.includes("localhost")) {
+        return url.replace(/\/+$/, "");
+      }
+      return "https://forever-ecommerce-kl7z.onrender.com";
+    }
+
+    if (url) return url.replace(/\/+$/, "");
     return "http://localhost:5000";
   }
   return "https://forever-ecommerce-kl7z.onrender.com";

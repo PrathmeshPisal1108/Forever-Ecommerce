@@ -18,8 +18,9 @@ const ProductItem = ({
   foreverAssured = true,
   inStock = true,
 }) => {
-  const { currency, backendUrl } = useContext(ShopContext);
+  const { currency, backendUrl, addToCart } = useContext(ShopContext);
   const [isLiked, setIsLiked] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
 
   // =========================================
   // PREPARE PRODUCT IMAGES
@@ -66,7 +67,23 @@ const ProductItem = ({
   const handleWishlistClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsLiked((prev) => !prev);
+    setIsLiked((prev) => {
+      const next = !prev;
+      return next;
+    });
+  };
+
+  // Add to Cart handler
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!inStock || addingToCart) return;
+
+    setAddingToCart(true);
+    addToCart(id, "", 1);
+    setTimeout(() => {
+      setAddingToCart(false);
+    }, 600);
   };
 
   const handleProductClick = () => {
@@ -256,39 +273,43 @@ const ProductItem = ({
       </div>
 
       {/* =========================================
-          DELIVERY & HOVER ACTION FOOTER
+          DELIVERY & ACTION FOOTER (WITH ADD TO CART)
       ========================================= */}
-      <div className="px-2.5 sm:px-3.5 py-2 bg-slate-50/90 group-hover:bg-blue-50/70 border-t border-slate-100 group-hover:border-blue-100 flex items-center justify-between text-[9.5px] sm:text-[11px] transition-colors duration-300">
+      <div className="px-2.5 sm:px-3 py-2 bg-slate-50/90 group-hover:bg-blue-50/60 border-t border-slate-100 group-hover:border-blue-100 flex items-center justify-between gap-1.5 transition-colors duration-300">
         {inStock ? (
-          <span className="text-emerald-700 font-semibold flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={addingToCart}
+            aria-label="Add to cart"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] sm:text-xs py-1.5 px-2 rounded-lg shadow-xs hover:shadow-md transition-all duration-200 active:scale-95 flex items-center justify-center gap-1 cursor-pointer"
+          >
             <svg
-              className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600 shrink-0"
-              fill="currentColor"
-              viewBox="0 0 20 20"
+              className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-none stroke-current"
+              viewBox="0 0 24 24"
+              strokeWidth="2"
             >
-              <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-              <path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7h-2V5h2a1 1 0 011 1v1z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
-            <span className="hidden sm:inline">Free Delivery</span>
-            <span className="sm:hidden">Free</span>
-          </span>
+            <span>{addingToCart ? "Added!" : "Add to Cart"}</span>
+          </button>
         ) : (
-          <span className="text-rose-500 font-bold flex items-center gap-1">
+          <span className="flex-1 text-rose-500 font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 py-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
             Out of Stock
           </span>
         )}
+
         <span
-          className={`font-bold px-2 py-0.5 rounded-lg transition-all duration-300 flex items-center gap-1 ${
+          className={`font-bold px-2 py-1.5 rounded-lg text-[10px] sm:text-xs transition-all duration-200 flex items-center gap-0.5 ${
             inStock
-              ? "text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+              ? "text-slate-600 hover:text-blue-600 hover:bg-white border border-transparent hover:border-blue-200"
               : "text-slate-400"
           }`}
+          title="View Details"
         >
-          <span>{inStock ? "View Deal" : "Details"}</span>
-          <span className="group-hover:translate-x-0.5 transition-transform duration-300">
-            →
-          </span>
+          <span>Details</span>
+          <span className="group-hover:translate-x-0.5 transition-transform duration-200">→</span>
         </span>
       </div>
     </Link>

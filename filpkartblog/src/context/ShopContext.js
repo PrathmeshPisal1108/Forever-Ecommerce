@@ -7,18 +7,31 @@ import axios from "axios";
 export const ShopContext = createContext();
 
 const resolveBackendUrl = () => {
-  if (process.env.REACT_APP_BACKEND_URL) {
-    return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
-  }
-  if (process.env.VITE_BACKEND_URL) {
-    return process.env.VITE_BACKEND_URL.replace(/\/+$/, "");
-  }
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
-    if (host === "localhost" || host === "127.0.0.1") {
-      return "http://localhost:5000";
+    const isLocalhost =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.startsWith("192.168.") ||
+      host.startsWith("10.");
+
+    if (!isLocalhost) {
+      if (
+        process.env.REACT_APP_BACKEND_URL &&
+        !process.env.REACT_APP_BACKEND_URL.includes("localhost")
+      ) {
+        return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+      }
+      return "https://forever-ecommerce-kl7z.onrender.com";
     }
+
+    if (process.env.REACT_APP_BACKEND_URL) {
+      return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+    }
+    return "http://localhost:5000";
   }
+
   return "https://forever-ecommerce-kl7z.onrender.com";
 };
 
@@ -248,13 +261,23 @@ const ShopContextProvider = (props) => {
    * Add a product to the cart with specified size and quantity
    */
   const addToCart = (itemId, size, quantity = 1) => {
-    if (!size || typeof size !== "string" || !size.trim()) {
+    let cleanSize = typeof size === "string" ? size.trim() : "";
+    if (!cleanSize) {
+      const prod = (products || []).find(
+        (p) => String(p._id || p.id) === String(itemId)
+      );
+      cleanSize =
+        prod?.sizes && prod.sizes.length > 0
+          ? String(prod.sizes[0]).trim()
+          : "Standard";
+    }
+
+    if (!cleanSize) {
       toast.error("Please select a product size before adding to cart");
       return false;
     }
 
     const addQty = Math.max(1, parseInt(quantity, 10) || 1);
-    const cleanSize = size.trim();
     const strItemId = String(itemId);
 
     try {

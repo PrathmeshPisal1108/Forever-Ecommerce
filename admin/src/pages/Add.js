@@ -477,13 +477,15 @@ const Add = ({ token }) => {
       if (image3) formData.append("image3", image3);
       if (image4) formData.append("image4", image4);
 
-      const baseUrl = (
-        backendUrl ||
-        (typeof window !== "undefined" &&
+      const isLocalhost =
+        typeof window !== "undefined" &&
         (window.location.hostname === "localhost" ||
-          window.location.hostname === "127.0.0.1")
-          ? "http://localhost:5000"
-          : "https://forever-ecommerce-kl7z.onrender.com")
+          window.location.hostname === "127.0.0.1" ||
+          window.location.hostname.startsWith("192.168."));
+      const baseUrl = (
+        !isLocalhost
+          ? (backendUrl && !backendUrl.includes("localhost") ? backendUrl : "https://forever-ecommerce-kl7z.onrender.com")
+          : (backendUrl || "http://localhost:5000")
       ).replace(/\/+$/, "");
 
       const response = await axios.post(`${baseUrl}/api/product/add`, formData, {

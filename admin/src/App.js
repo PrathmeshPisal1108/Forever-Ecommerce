@@ -11,12 +11,36 @@ import Login from "./components/Login";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-// Flexible backend URL resolution for Create React App & other build setups
-export const backendUrl =
-  process.env.REACT_APP_BACKEND_URL ||
-  process.env.VITE_BACKEND_URL ||
-  process.env.BACKEND_URL ||
-  "https://forever-ecommerce-kl7z.onrender.com";
+// Bulletproof backend URL resolution: never uses localhost on live domains
+const resolveBackendUrl = () => {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    const isLocalhost =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host.startsWith("192.168.") ||
+      host.startsWith("10.");
+
+    if (!isLocalhost) {
+      if (
+        process.env.REACT_APP_BACKEND_URL &&
+        !process.env.REACT_APP_BACKEND_URL.includes("localhost")
+      ) {
+        return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+      }
+      return "https://forever-ecommerce-kl7z.onrender.com";
+    }
+
+    if (process.env.REACT_APP_BACKEND_URL) {
+      return process.env.REACT_APP_BACKEND_URL.replace(/\/+$/, "");
+    }
+    return "http://localhost:5000";
+  }
+  return "https://forever-ecommerce-kl7z.onrender.com";
+};
+
+export const backendUrl = resolveBackendUrl();
 
 export const currency = process.env.REACT_APP_CURRENCY || "₹";
 
