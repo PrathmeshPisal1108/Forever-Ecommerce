@@ -887,21 +887,32 @@ const Navbar = () => {
       >
         {/* Drawer Header */}
         <div
-          className="flex items-center justify-between px-4 py-3.5 shrink-0"
-          style={{ background: "linear-gradient(135deg,#0f3460 0%,#2874f0 100%)" }}
+          className="flex items-center justify-between px-3.5 py-3 shrink-0 border-b border-blue-900/20"
+          style={{ background: "linear-gradient(135deg,#0b284e 0%,#0f3460 50%,#2874f0 100%)" }}
         >
-          <Link to="/" onClick={() => setVisible(false)} className="flex items-center">
-            <img
-              src={assets.logo}
-              className="w-24 h-auto object-contain brightness-0 invert"
-              alt="Forever"
-            />
+          <Link
+            to="/"
+            onClick={() => setVisible(false)}
+            className="flex items-center gap-2 group active:scale-95 transition-transform"
+          >
+            {/* High-contrast brand card preserving crisp original logo */}
+            <div className="bg-white px-2.5 py-1.5 rounded-xl shadow-xs border border-white/80 flex items-center justify-center">
+              <img
+                src={assets.logo}
+                className="h-6 sm:h-7 w-auto max-w-[115px] object-contain block"
+                alt="Forever"
+              />
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 bg-black/25 px-2 py-0.5 rounded-full border border-amber-300/30 flex items-center gap-1 shadow-2xs">
+              <span>★</span>
+              <span>Assured</span>
+            </span>
           </Link>
           <button
             type="button"
             onClick={() => setVisible(false)}
-            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center
-              justify-center text-white transition-colors active:scale-90"
+            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center text-white transition-all cursor-pointer"
+            aria-label="Close drawer"
           >
             <CloseIcon className="w-4 h-4" />
           </button>

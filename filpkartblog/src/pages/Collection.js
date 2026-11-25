@@ -9,7 +9,6 @@ const Collection = () => {
   const {
     products,
     search,
-    showSearch,
     setSearch,
     productsLoading,
     stockOverrides: contextStockOverrides,
