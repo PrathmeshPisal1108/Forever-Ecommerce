@@ -1177,11 +1177,75 @@ const getStockOverrides = async (req, res) => {
 };
 
 // =====================================================
+// 8. UPDATE PRODUCT DETAILS (Admin Protected)
+// =====================================================
+const updateProduct = async (req, res) => {
+  try {
+    const {
+      id,
+      _id,
+      name,
+      description,
+      price,
+      category,
+      subCategory,
+      sizes,
+      bestseller,
+      inStock,
+    } = req.body || {};
+
+    const targetId = id || _id;
+    if (!targetId) {
+      return res.status(400).json({
+        success: false,
+        message: "Product ID is required",
+      });
+    }
+
+    const updateFields = {};
+    if (name !== undefined) updateFields.name = String(name).trim();
+    if (description !== undefined) updateFields.description = String(description).trim();
+    if (price !== undefined && !isNaN(Number(price))) updateFields.price = Number(price);
+    if (category !== undefined) updateFields.category = String(category).trim();
+    if (subCategory !== undefined) updateFields.subCategory = String(subCategory).trim();
+    if (sizes !== undefined) updateFields.sizes = parseSizes(sizes);
+    if (bestseller !== undefined) updateFields.bestseller = Boolean(bestseller);
+    if (inStock !== undefined) updateFields.inStock = Boolean(inStock);
+
+    const updated = await productModel.findByIdAndUpdate(
+      targetId,
+      { $set: updateFields },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found in database",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Product updated successfully",
+      product: updated,
+    });
+  } catch (error) {
+    console.error("Update Product Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to update product",
+    });
+  }
+};
+
+// =====================================================
 // EXPORTS
 // =====================================================
 module.exports = {
   listProducts,
   addProduct,
+  updateProduct,
   removeProduct,
   updateProductStock,
   getStockOverrides,

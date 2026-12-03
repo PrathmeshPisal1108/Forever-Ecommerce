@@ -58,6 +58,58 @@ const List = ({ token }) => {
   const [loading, setLoading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [updatingStockId, setUpdatingStockId] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const handleOpenEdit = (item) => {
+    setEditingProduct({
+      id: item._id || item.id,
+      name: item.name || "",
+      price: item.price || "",
+      category: item.category || "Men",
+      subCategory: item.subCategory || "Topwear",
+      description: item.description || "",
+      bestseller: Boolean(item.bestseller),
+      inStock: item.inStock !== false,
+    });
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingProduct?.id || !editingProduct.name.trim()) {
+      toast.error("Product name is required");
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      const baseUrl = resolveLiveBaseUrl(backendUrl);
+      const res = await axios.post(
+        `${baseUrl}/api/product/update`,
+        {
+          id: editingProduct.id,
+          name: editingProduct.name.trim(),
+          price: Number(editingProduct.price) || 0,
+          category: editingProduct.category,
+          subCategory: editingProduct.subCategory,
+          description: editingProduct.description,
+          bestseller: editingProduct.bestseller,
+          inStock: editingProduct.inStock,
+        },
+        { headers: { token, Authorization: `Bearer ${token}` } }
+      );
+      if (res.data?.success) {
+        toast.success("Product updated!");
+        setEditingProduct(null);
+        fetchList();
+      } else {
+        toast.error(res.data?.message || "Failed to update product");
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Could not update product");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   // Search & Filter States
   const [searchTerm, setSearchTerm] = useState("");
@@ -841,15 +893,24 @@ const List = ({ token }) => {
                         : "Out of Stock"}
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => removeProduct(itemId)}
-                      disabled={isDeleting}
-                      className="text-rose-500 hover:text-rose-700 text-xs font-medium cursor-pointer p-1"
-                      title="Remove product"
-                    >
-                      {isDeleting ? "Removing..." : "Delete"}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(item)}
+                        className="text-[#2874f0] hover:underline text-xs font-bold cursor-pointer p-1"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeProduct(itemId)}
+                        disabled={isDeleting}
+                        className="text-rose-500 hover:text-rose-700 text-xs font-medium cursor-pointer p-1"
+                        title="Remove product"
+                      >
+                        {isDeleting ? "Removing..." : "Delete"}
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -915,8 +976,16 @@ const List = ({ token }) => {
                   </button>
                 </div>
 
-                {/* Delete Button (Desktop) */}
-                <div className="hidden md:flex items-center justify-center">
+                {/* Edit & Delete Buttons (Desktop) */}
+                <div className="hidden md:flex items-center justify-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(item)}
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-[#2874f0] hover:bg-blue-50 border border-transparent hover:border-blue-200 transition cursor-pointer active:scale-90"
+                    title="Edit product"
+                  >
+                    ✏️
+                  </button>
                   <button
                     type="button"
                     onClick={() => removeProduct(itemId)}
@@ -937,6 +1006,122 @@ const List = ({ token }) => {
             );
           })}
       </div>
+
+      {/* Edit Product Modal */}
+      {editingProduct && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setEditingProduct(null)}
+        >
+          <form
+            onSubmit={handleSaveEdit}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-black text-slate-900">✏️ Edit Product</h3>
+              <button
+                type="button"
+                onClick={() => setEditingProduct(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-600 mb-1">Product Name</label>
+                <input
+                  type="text"
+                  value={editingProduct.name}
+                  onChange={(e) => setEditingProduct((p) => ({ ...p, name: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">Price ({currencySymbol})</label>
+                  <input
+                    type="number"
+                    value={editingProduct.price}
+                    onChange={(e) => setEditingProduct((p) => ({ ...p, price: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-600 mb-1">Category</label>
+                  <input
+                    type="text"
+                    value={editingProduct.category}
+                    onChange={(e) => setEditingProduct((p) => ({ ...p, category: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-600 mb-1">Sub-Category</label>
+                <input
+                  type="text"
+                  value={editingProduct.subCategory}
+                  onChange={(e) => setEditingProduct((p) => ({ ...p, subCategory: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-600 mb-1">Description</label>
+                <textarea
+                  rows="3"
+                  value={editingProduct.description}
+                  onChange={(e) => setEditingProduct((p) => ({ ...p, description: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0] resize-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-4 pt-1">
+                <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editingProduct.bestseller}
+                    onChange={(e) => setEditingProduct((p) => ({ ...p, bestseller: e.target.checked }))}
+                  />
+                  Bestseller
+                </label>
+                <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editingProduct.inStock}
+                    onChange={(e) => setEditingProduct((p) => ({ ...p, inStock: e.target.checked }))}
+                  />
+                  In Stock
+                </label>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setEditingProduct(null)}
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingEdit}
+                className="px-5 py-2 rounded-xl bg-[#2874f0] hover:bg-blue-700 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+              >
+                {savingEdit ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

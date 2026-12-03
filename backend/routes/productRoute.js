@@ -3,6 +3,7 @@ const express = require("express");
 const {
   listProducts,
   addProduct,
+  updateProduct,
   removeProduct,
   updateProductStock,
   getStockOverrides,
@@ -69,6 +70,9 @@ const handleMulterUpload = (req, res, next) => {
 // Add new product with image uploads
 productRouter.post("/add", adminAuth, handleMulterUpload, addProduct);
 
+// Update existing product details
+productRouter.post("/update", adminAuth, updateProduct);
+
 // Remove product (supports POST and DELETE)
 productRouter.post("/remove", adminAuth, removeProduct);
 productRouter.delete("/remove/:id", adminAuth, removeProduct);
@@ -78,6 +82,12 @@ productRouter.post("/stock", adminAuth, updateProductStock);
 productRouter.post("/update-stock", adminAuth, updateProductStock);
 productRouter.post("/toggle-stock", adminAuth, updateProductStock);
 
+// Restore / Seed default products (Admin only)
+productRouter.get("/restore", adminAuth, restoreProducts);
+productRouter.post("/restore", adminAuth, restoreProducts);
+productRouter.get("/seed", adminAuth, restoreProducts);
+productRouter.post("/seed", adminAuth, restoreProducts);
+
 // ======================================================
 // PUBLIC PRODUCT ROUTES
 // ======================================================
@@ -85,12 +95,6 @@ productRouter.post("/toggle-stock", adminAuth, updateProductStock);
 // List all products (supports GET and POST)
 productRouter.get("/list", listProducts);
 productRouter.post("/list", listProducts);
-
-// Restore / Seed default products
-productRouter.get("/restore", restoreProducts);
-productRouter.post("/restore", restoreProducts);
-productRouter.get("/seed", restoreProducts);
-productRouter.post("/seed", restoreProducts);
 
 // Get single product details (supports POST, GET query, and GET params)
 productRouter.post("/single", singleProduct);

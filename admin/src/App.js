@@ -3,9 +3,15 @@ import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import { Routes, Route, Navigate } from "react-router-dom";
 
+import Dashboard from "./pages/Dashboard";
 import Add from "./pages/Add";
 import List from "./pages/List";
+import Categories from "./pages/Categories";
 import Orders from "./pages/Orders";
+import Customers from "./pages/Customers";
+import Coupons from "./pages/Coupons";
+import Reviews from "./pages/Reviews";
+import Analytics from "./pages/Analytics";
 import Login from "./components/Login";
 
 import { ToastContainer } from "react-toastify";
@@ -88,11 +94,16 @@ const App = () => {
             {/* Dynamic Main Workspace with safe mobile padding */}
             <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-8">
               <Routes>
+                <Route path="/" element={<Dashboard token={token} />} />
                 <Route path="/add" element={<Add token={token} />} />
                 <Route path="/list" element={<List token={token} />} />
+                <Route path="/categories" element={<Categories token={token} />} />
                 <Route path="/orders" element={<Orders token={token} />} />
-                <Route path="/" element={<Navigate to="/add" replace />} />
-                <Route path="*" element={<Navigate to="/add" replace />} />
+                <Route path="/customers" element={<Customers token={token} />} />
+                <Route path="/coupons" element={<Coupons token={token} />} />
+                <Route path="/reviews" element={<Reviews token={token} />} />
+                <Route path="/analytics" element={<Analytics token={token} />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
           </div>

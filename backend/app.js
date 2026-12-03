@@ -18,6 +18,7 @@ var productRouter = require("./routes/productRoute");
 var cartRouter = require("./routes/cartRoute");
 var orderRouter = require("./routes/orderRoute");
 var aiRouter = require("./routes/aiRoutes");
+var adminRouter = require("./routes/adminRoute");
 
 var app = express();
 
@@ -170,6 +171,7 @@ app.use("/api/product", productRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/order", orderRouter);
 app.use("/api/ai", aiRouter);
+app.use("/api/admin", adminRouter);
 
 // ======================================================
 // 404 HANDLER - CATCH UNMATCHED ROUTES

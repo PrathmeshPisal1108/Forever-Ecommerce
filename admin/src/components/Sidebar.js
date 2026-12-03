@@ -4,25 +4,61 @@ import { assets } from "../assets/assets";
 
 const NAV_ITEMS = [
   {
+    to: "/",
+    label: "Dashboard",
+    emoji: "📊",
+    description: "Sales & revenue",
+  },
+  {
     to: "/add",
-    label: "Add Items",
+    label: "Add Product",
     icon: assets.add_icon,
     emoji: "➕",
-    description: "Create new product",
+    description: "Create new item",
   },
   {
     to: "/list",
-    label: "List Items",
+    label: "Products",
     icon: assets.order_icon,
     emoji: "📋",
-    description: "Browse catalog",
+    description: "Edit & manage catalog",
+  },
+  {
+    to: "/categories",
+    label: "Categories",
+    emoji: "🏷️",
+    description: "Men, Women & Kids",
   },
   {
     to: "/orders",
     label: "Orders",
     icon: assets.order_icon,
     emoji: "📦",
-    description: "Manage orders",
+    description: "Manage order status",
+  },
+  {
+    to: "/customers",
+    label: "Customers",
+    emoji: "👥",
+    description: "Registered buyers",
+  },
+  {
+    to: "/coupons",
+    label: "Coupons",
+    emoji: "🎟️",
+    description: "Discounts & offers",
+  },
+  {
+    to: "/reviews",
+    label: "Reviews",
+    emoji: "⭐",
+    description: "Customer feedback",
+  },
+  {
+    to: "/analytics",
+    label: "Analytics",
+    emoji: "📈",
+    description: "Charts & popular items",
   },
 ];
 
@@ -110,7 +146,7 @@ const Sidebar = () => {
       {/* ── 2. MOBILE BOTTOM NAVIGATION BAR (PWA / Smartphone Optimized) ── */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-sky-100 px-3 py-1.5 flex items-center justify-around shadow-lg"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-sky-100 px-2 py-1.5 flex items-center gap-1 overflow-x-auto scrollbar-none shadow-lg"
         style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
       >
         {NAV_ITEMS.map(({ to, label, emoji }) => (
