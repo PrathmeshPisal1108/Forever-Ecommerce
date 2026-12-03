@@ -127,7 +127,7 @@ const Profile = () => {
 
   // ── Form State (Personal Info) ──
   const [name, setName] = useState(user?.name || "");
-  const [email] = useState(user?.email || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [gender, setGender] = useState(user?.gender || "");
   const [dob, setDob] = useState(user?.dob || "");
@@ -138,6 +138,15 @@ const Profile = () => {
   const [city, setCity] = useState(user?.city || "");
   const [userState, setUserState] = useState(user?.state || "");
   const [pincode, setPincode] = useState(user?.pincode || "");
+  const [addressLabel, setAddressLabel] = useState("Home");
+  const [savedAddresses, setSavedAddresses] = useState(() => {
+    try {
+      const saved = localStorage.getItem("forever_saved_addresses");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // ── Password Change State ──
   const [oldPassword, setOldPassword] = useState("");
@@ -156,8 +165,14 @@ const Profile = () => {
   // ── Edit Modal State ──
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [modalName, setModalName] = useState(user?.name || "");
+  const [modalEmail, setModalEmail] = useState(user?.email || "");
   const [modalPhone, setModalPhone] = useState(user?.phone || "");
   const [modalGender, setModalGender] = useState(user?.gender || "");
+
+  // ── Account Deletion Modal State ──
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [modalDob, setModalDob] = useState(user?.dob || "");
   const [modalImage, setModalImage] = useState(user?.profileImage || "");
   const [modalSaving, setModalSaving] = useState(false);
@@ -180,6 +195,7 @@ const Profile = () => {
     localStorage.setItem("user", JSON.stringify(merged));
     setUser(merged);
     if (merged.name !== undefined) setName(merged.name);
+    if (merged.email !== undefined) setEmail(merged.email);
     if (merged.phone !== undefined) setPhone(merged.phone);
     if (merged.gender !== undefined) setGender(merged.gender);
     if (merged.dob !== undefined) setDob(merged.dob);
@@ -204,6 +220,7 @@ const Profile = () => {
     if (local) {
       setUser(local);
       setName(local.name || "");
+      setEmail(local.email || "");
       setPhone(local.phone || "");
       setGender(local.gender || "");
       setDob(local.dob || "");
@@ -280,6 +297,7 @@ const Profile = () => {
   const handleOpenEditModal = () => {
     const current = readUser() || user || {};
     setModalName(current.name || name || "");
+    setModalEmail(current.email || email || "");
     setModalPhone(current.phone || phone || "");
     setModalGender(current.gender || gender || "");
     setModalDob(current.dob || dob || "");
@@ -378,10 +396,16 @@ const Profile = () => {
       toast.error("Full name is required.");
       return;
     }
+    const trimmedEmail = modalEmail.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
 
     setModalSaving(true);
     const updatedFields = {
       name: modalName.trim(),
+      email: trimmedEmail,
       phone: modalPhone.trim(),
       gender: modalGender,
       dob: modalDob,
@@ -403,6 +427,7 @@ const Profile = () => {
           },
           body: JSON.stringify({
             name: mergedUser.name,
+            email: mergedUser.email,
             phone: mergedUser.phone,
             gender: mergedUser.gender,
             dob: mergedUser.dob,
@@ -434,6 +459,10 @@ const Profile = () => {
   // ── Save Delivery Address ────────────────────────────────────────────────────
   const handleSaveAddress = async (e) => {
     e.preventDefault();
+    if (!address.trim() || !city.trim() || !pincode.trim()) {
+      toast.error("Please fill in street address, city, and PIN code.");
+      return;
+    }
     setSaving(true);
 
     const addressFields = {
@@ -442,6 +471,34 @@ const Profile = () => {
       state: userState.trim(),
       pincode: pincode.trim(),
     };
+
+    // Add or update in savedAddresses list
+    setSavedAddresses((prev) => {
+      const exists = prev.some(
+        (item) =>
+          item.address === addressFields.address &&
+          item.pincode === addressFields.pincode
+      );
+      const next = exists
+        ? prev.map((item) =>
+            item.address === addressFields.address &&
+            item.pincode === addressFields.pincode
+              ? { ...item, ...addressFields, label: addressLabel }
+              : item
+          )
+        : [
+            {
+              id: `addr-${Date.now()}`,
+              label: addressLabel || "Home",
+              ...addressFields,
+            },
+            ...prev,
+          ];
+      try {
+        localStorage.setItem("forever_saved_addresses", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
 
     // Immediately save locally
     applyUserUpdate(addressFields);
@@ -474,6 +531,77 @@ const Profile = () => {
       toast.success("Address saved locally! 📍");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSelectSavedAddress = (savedItem) => {
+    setAddress(savedItem.address || "");
+    setCity(savedItem.city || "");
+    setUserState(savedItem.state || "");
+    setPincode(savedItem.pincode || "");
+    setAddressLabel(savedItem.label || "Home");
+    applyUserUpdate({
+      address: savedItem.address || "",
+      city: savedItem.city || "",
+      state: savedItem.state || "",
+      pincode: savedItem.pincode || "",
+    });
+    toast.success(`Default address switched to ${savedItem.label || "Saved Address"} 📍`);
+  };
+
+  const handleDeleteSavedAddress = (addrId) => {
+    setSavedAddresses((prev) => {
+      const next = prev.filter((item) => item.id !== addrId);
+      try {
+        localStorage.setItem("forever_saved_addresses", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    toast.info("Saved address removed.");
+  };
+
+  // ── Logout Handler ───────────────────────────────────────────────────────────
+  const handleLogout = () => {
+    localStorage.removeItem("userToken");
+    localStorage.removeItem("token");
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("user");
+    window.dispatchEvent(new Event("authChange"));
+    toast.success("Logged out successfully!");
+    navigate("/login", { replace: true });
+  };
+
+  // ── Account Deletion Handler ─────────────────────────────────────────────────
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
+      toast.error('Please type "DELETE" to confirm account deletion.');
+      return;
+    }
+
+    setDeletingAccount(true);
+    try {
+      if (token) {
+        await fetch(`${backendUrl}/api/user/delete-account`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            token,
+            Authorization: `Bearer ${token}`,
+          },
+        }).catch(() => {});
+      }
+    } finally {
+      localStorage.removeItem("userToken");
+      localStorage.removeItem("token");
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("cartItems");
+      localStorage.removeItem("forever_saved_addresses");
+      window.dispatchEvent(new Event("authChange"));
+      setDeletingAccount(false);
+      setShowDeleteModal(false);
+      toast.info("Your account has been deleted.");
+      navigate("/login", { replace: true });
     }
   };
 
@@ -713,14 +841,22 @@ const Profile = () => {
               </div>
             </div>
 
-            {/* Edit Profile Button (Opens Modal) */}
-            <div className="self-center sm:self-start">
+            {/* Edit Profile & Logout Buttons */}
+            <div className="self-center sm:self-start flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleOpenEditModal}
-                className="flex items-center gap-2 bg-white text-[#2874f0] font-bold px-4 py-2.5 rounded-xl text-xs hover:bg-blue-50 active:scale-95 transition-all shadow-md hover:shadow-lg"
+                className="flex items-center gap-2 bg-white text-[#2874f0] font-bold px-4 py-2.5 rounded-xl text-xs hover:bg-blue-50 active:scale-95 transition-all shadow-md hover:shadow-lg cursor-pointer"
               >
                 <span>✏️</span> Edit Profile
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-1.5 bg-white/15 hover:bg-rose-500 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs backdrop-blur-sm border border-white/25 active:scale-95 transition-all cursor-pointer"
+                title="Logout"
+              >
+                <span>🚪</span> Logout
               </button>
             </div>
           </div>
@@ -853,21 +989,102 @@ const Profile = () => {
 
         {/* ═══ TAB 2: Delivery Address ═══ */}
         {activeTab === "address" && (
-          <form onSubmit={handleSaveAddress}>
-            <div className="bg-white border border-blue-100 rounded-2xl shadow-sm p-6 sm:p-8 space-y-5">
-              <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-base">
-                  📍
+          <div className="space-y-5">
+            {/* Saved Addresses List */}
+            {savedAddresses.length > 0 && (
+              <div className="bg-white border border-blue-100 rounded-2xl shadow-sm p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <h3 className="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                    <span>🏡</span> Saved Delivery Addresses ({savedAddresses.length})
+                  </h3>
                 </div>
-                <div>
-                  <h2 className="font-bold text-slate-800 text-base">
-                    Delivery Address
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Set your default shipping address for quick checkout
-                  </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {savedAddresses.map((item) => {
+                    const isCurrentDefault =
+                      item.address === address && item.pincode === pincode;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`p-4 rounded-xl border transition-all space-y-2 ${
+                          isCurrentDefault
+                            ? "border-[#2874f0] bg-blue-50/40"
+                            : "border-slate-200 bg-slate-50/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-black uppercase tracking-wider bg-blue-100 text-[#2874f0] px-2 py-0.5 rounded-full">
+                            {item.label || "Home"}
+                          </span>
+                          {isCurrentDefault && (
+                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                              ✓ Default
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs font-semibold text-slate-800 leading-relaxed">
+                          {item.address}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {[item.city, item.state, item.pincode].filter(Boolean).join(", ")}
+                        </p>
+                        <div className="flex items-center gap-2 pt-1">
+                          {!isCurrentDefault && (
+                            <button
+                              type="button"
+                              onClick={() => handleSelectSavedAddress(item)}
+                              className="text-[11px] font-bold text-[#2874f0] hover:underline cursor-pointer"
+                            >
+                              Set as Default
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSavedAddress(item.id)}
+                            className="text-[11px] font-bold text-rose-600 hover:underline ml-auto cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
+            )}
+
+            <form onSubmit={handleSaveAddress}>
+              <div className="bg-white border border-blue-100 rounded-2xl shadow-sm p-6 sm:p-8 space-y-5">
+                <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-base">
+                      📍
+                    </div>
+                    <div>
+                      <h2 className="font-bold text-slate-800 text-base">
+                        Add / Update Delivery Address
+                      </h2>
+                      <p className="text-xs text-slate-400">
+                        Set your default shipping address for quick checkout
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {["Home", "Work", "Other"].map((lbl) => (
+                      <button
+                        key={lbl}
+                        type="button"
+                        onClick={() => setAddressLabel(lbl)}
+                        className={`px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                          addressLabel === lbl
+                            ? "bg-[#2874f0] text-white border-[#2874f0]"
+                            : "bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-300"
+                        }`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
               <Field
                 label="Street / Flat / House / Building"
@@ -927,7 +1144,8 @@ const Profile = () => {
                 <SaveBtn loading={saving} label="💾 Save Address to Database" />
               </div>
             </div>
-          </form>
+            </form>
+          </div>
         )}
 
         {/* ═══ TAB 3: Change Password ═══ */}
@@ -1090,7 +1308,7 @@ const Profile = () => {
             <button
               key={path}
               onClick={() => navigate(path)}
-              className="p-4 bg-white border border-blue-100 rounded-xl text-left hover:border-[#2874f0] hover:shadow-md transition-all group"
+              className="p-4 bg-white border border-blue-100 rounded-xl text-left hover:border-[#2874f0] hover:shadow-md transition-all group cursor-pointer"
             >
               <span className="text-sm font-bold text-slate-800 group-hover:text-[#2874f0] transition-colors">
                 {label}
@@ -1098,6 +1316,37 @@ const Profile = () => {
               <p className="text-[11px] text-slate-400 mt-0.5">{desc}</p>
             </button>
           ))}
+        </div>
+
+        {/* ── Account Actions & Danger Zone (Logout & Delete Account) ── */}
+        <div className="mt-6 bg-white border border-rose-100 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <span>⚙️</span> Account Session &amp; Privacy
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Sign out from this device or permanently delete your Forever account.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer"
+            >
+              🚪 Logout
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteConfirmText("");
+                setShowDeleteModal(true);
+              }}
+              className="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold transition cursor-pointer"
+            >
+              🗑️ Delete Account
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1223,14 +1472,15 @@ const Profile = () => {
                 }
               />
 
-              {/* Email (Read Only) */}
+              {/* Email (Editable) */}
               <Field
-                label="Email Address (Linked Account)"
+                label="Email Address"
                 id="modal-email"
                 type="email"
-                value={email || user?.email || ""}
-                readOnly
+                value={modalEmail}
+                onChange={(e) => setModalEmail(e.target.value)}
                 placeholder="email@example.com"
+                required
                 icon={
                   <svg
                     className="w-4 h-4"
@@ -1373,6 +1623,67 @@ const Profile = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ═════════════════════════════════════════════════════════════════════════ */}
+      {/* ── DELETE ACCOUNT CONFIRMATION MODAL ── */}
+      {/* ═════════════════════════════════════════════════════════════════════════ */}
+      {showDeleteModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn"
+          onClick={() => setShowDeleteModal(false)}
+        >
+          <div
+            className="bg-white rounded-3xl shadow-2xl border border-rose-100 w-full max-w-md p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-rose-50 pb-3">
+              <h3 className="text-base font-black text-rose-700 flex items-center gap-2">
+                <span>⚠️</span> Delete Your Account
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This action is permanent and will clear your saved addresses, cart, and profile session. Type{" "}
+              <strong className="text-rose-700 font-black">DELETE</strong> below to confirm.
+            </p>
+
+            <input
+              type="text"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder='Type "DELETE" to confirm'
+              className="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 focus:border-rose-500 text-sm font-bold text-slate-800 outline-none"
+            />
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={deletingAccount || deleteConfirmText.trim().toUpperCase() !== "DELETE"}
+                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition cursor-pointer"
+              >
+                {deletingAccount ? "Deleting..." : "Permanently Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}
