@@ -44,6 +44,7 @@ const Orders = () => {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("All");
 
   // Success alert if user just completed payment
   const [showPaymentSuccessAlert, setShowPaymentSuccessAlert] = useState(() => {
@@ -172,42 +173,54 @@ const Orders = () => {
     return item.size || item.selectedSize || item.productSize || "-";
   };
 
+  const normalizeStatus = (status) => {
+    const raw = String(status || "").trim();
+    if (!raw) return "Order Placed";
+    if (raw.toLowerCase() === "packing") return "Processing";
+    return raw;
+  };
+
   const getStatusInfo = (status) => {
-    switch (status) {
+    const normalized = normalizeStatus(status);
+    switch (normalized) {
       case "Order Placed":
         return {
           label: "Order Placed",
           description: "Your order has been placed successfully.",
           color: "bg-blue-500",
-          lightColor: "bg-blue-50",
+          lightColor: "bg-blue-50 border-blue-200",
           textColor: "text-[#2874f0]",
+          icon: "📝",
         };
 
-      case "Packing":
+      case "Processing":
         return {
-          label: "Packing",
-          description: "Your order is being packed.",
-          color: "bg-yellow-500",
-          lightColor: "bg-yellow-50",
-          textColor: "text-yellow-700",
+          label: "Processing",
+          description: "Your order is being processed and packed.",
+          color: "bg-amber-500",
+          lightColor: "bg-amber-50 border-amber-200",
+          textColor: "text-amber-700",
+          icon: "⚙️",
         };
 
       case "Shipped":
         return {
           label: "Shipped",
-          description: "Your order has been shipped.",
+          description: "Your order has been shipped and is on the way.",
           color: "bg-purple-500",
-          lightColor: "bg-purple-50",
+          lightColor: "bg-purple-50 border-purple-200",
           textColor: "text-purple-700",
+          icon: "🚚",
         };
 
       case "Out for Delivery":
         return {
           label: "Out for Delivery",
-          description: "Your order is out for delivery.",
+          description: "Your order is out for delivery today.",
           color: "bg-orange-500",
-          lightColor: "bg-orange-50",
+          lightColor: "bg-orange-50 border-orange-200",
           textColor: "text-orange-700",
+          icon: "🛵",
         };
 
       case "Delivered":
@@ -215,8 +228,9 @@ const Orders = () => {
           label: "Delivered",
           description: "Your order has been delivered.",
           color: "bg-emerald-500",
-          lightColor: "bg-emerald-50",
+          lightColor: "bg-emerald-50 border-emerald-200",
           textColor: "text-emerald-700",
+          icon: "✅",
         };
 
       case "Cancelled":
@@ -224,17 +238,19 @@ const Orders = () => {
           label: "Cancelled",
           description: "This order has been cancelled.",
           color: "bg-rose-500",
-          lightColor: "bg-rose-50",
+          lightColor: "bg-rose-50 border-rose-200",
           textColor: "text-rose-700",
+          icon: "❌",
         };
 
       default:
         return {
-          label: status || "Order Placed",
+          label: normalized || "Order Placed",
           description: "Your order is being processed.",
           color: "bg-blue-500",
-          lightColor: "bg-blue-50",
+          lightColor: "bg-blue-50 border-blue-200",
           textColor: "text-[#2874f0]",
+          icon: "📦",
         };
     }
   };
@@ -329,15 +345,31 @@ const Orders = () => {
 
   const statusSteps = [
     "Order Placed",
-    "Packing",
+    "Processing",
     "Shipped",
     "Out for Delivery",
     "Delivered",
   ];
 
+  const allStatusFilters = [
+    "All",
+    "Order Placed",
+    "Processing",
+    "Shipped",
+    "Out for Delivery",
+    "Delivered",
+    "Cancelled",
+  ];
+
   const getStatusIndex = (status) => {
-    return statusSteps.indexOf(status);
+    const normalized = normalizeStatus(status);
+    return statusSteps.indexOf(normalized);
   };
+
+  const filteredOrders =
+    statusFilter === "All"
+      ? orders
+      : orders.filter((o) => normalizeStatus(o.status) === statusFilter);
 
   return (
     <div className="border-t border-sky-100 bg-[#f0f7ff] px-0 sm:px-4 lg:px-8 pb-16 pt-3 sm:pt-8 max-w-full overflow-hidden">
@@ -423,10 +455,61 @@ const Orders = () => {
           </div>
         )}
 
-        {/* ORDERS LIST */}
+        {/* STATUS FILTER PILLS */}
         {!loading && orders.length > 0 && (
+          <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none touch-pan-x">
+            {allStatusFilters.map((st) => {
+              const count =
+                st === "All"
+                  ? orders.length
+                  : orders.filter((o) => normalizeStatus(o.status) === st).length;
+              const isActive = statusFilter === st;
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition cursor-pointer shrink-0 ${
+                    isActive
+                      ? "bg-[#2874f0] text-white border-[#2874f0] shadow-xs"
+                      : "bg-white text-gray-700 border-sky-100 hover:border-blue-300 hover:text-[#2874f0]"
+                  }`}
+                >
+                  <span>{st}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                      isActive ? "bg-white/20 text-white" : "bg-sky-50 text-sky-700"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* EMPTY FILTERED ORDERS */}
+        {!loading && orders.length > 0 && filteredOrders.length === 0 && (
+          <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-sky-100 bg-white px-6 py-10 text-center shadow-xs">
+            <div className="mb-3 text-4xl">🔍</div>
+            <h3 className="text-base font-bold text-gray-800">
+              No orders with status "{statusFilter}"
+            </h3>
+            <button
+              type="button"
+              onClick={() => setStatusFilter("All")}
+              className="mt-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#2874f0] px-4 py-2 text-xs font-bold border border-sky-200 transition cursor-pointer"
+            >
+              Show All Orders
+            </button>
+          </div>
+        )}
+
+        {/* ORDERS LIST */}
+        {!loading && filteredOrders.length > 0 && (
           <div className="space-y-4 sm:space-y-6">
-            {orders.map((order, orderIndex) => {
+            {filteredOrders.map((order, orderIndex) => {
               const statusInfo = getStatusInfo(order.status);
               const orderItems = Array.isArray(order.items) ? order.items : [];
 
@@ -615,18 +698,57 @@ const Orders = () => {
             </div>
 
             {/* Live Status Header */}
-            <div className="mt-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center justify-between">
+            <div
+              className={`mt-4 p-3 rounded-xl border text-xs flex items-center justify-between ${
+                normalizeStatus(selectedOrder.status) === "Cancelled"
+                  ? "bg-rose-50 border-rose-200 text-rose-900"
+                  : "bg-blue-50 border-blue-200 text-blue-900"
+              }`}
+            >
               <div>
-                <span className="text-[10px] text-blue-600 uppercase font-bold block">Current Status</span>
-                <strong className="text-sm font-black text-[#2874f0]">{selectedOrder.status || "Order Placed"}</strong>
+                <span
+                  className={`text-[10px] uppercase font-bold block ${
+                    normalizeStatus(selectedOrder.status) === "Cancelled"
+                      ? "text-rose-600"
+                      : "text-blue-600"
+                  }`}
+                >
+                  Current Status
+                </span>
+                <strong
+                  className={`text-sm font-black ${
+                    normalizeStatus(selectedOrder.status) === "Cancelled"
+                      ? "text-rose-700"
+                      : "text-[#2874f0]"
+                  }`}
+                >
+                  {normalizeStatus(selectedOrder.status)}
+                </strong>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                ✓ Verified Paid
+              <span
+                className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                  normalizeStatus(selectedOrder.status) === "Cancelled"
+                    ? "bg-rose-100 text-rose-800"
+                    : "bg-emerald-100 text-emerald-800"
+                }`}
+              >
+                {normalizeStatus(selectedOrder.status) === "Cancelled"
+                  ? "✕ Order Cancelled"
+                  : "✓ Verified Paid"}
               </span>
             </div>
 
-            {/* Stepper */}
-            <div className="mt-5 space-y-4 px-1">
+            {/* Stepper or Cancelled Notice */}
+            {normalizeStatus(selectedOrder.status) === "Cancelled" ? (
+              <div className="mt-5 p-4 rounded-2xl border border-rose-200 bg-rose-50/70 text-center space-y-2">
+                <div className="text-3xl">❌</div>
+                <p className="text-sm font-black text-rose-800">This order was cancelled</p>
+                <p className="text-xs text-rose-600">
+                  If any amount was debited, it will be refunded to your original payment method within 3–5 business days.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5 space-y-4 px-1">
               {statusSteps.map((step, index) => {
                 const currentIndex = getStatusIndex(selectedOrder.status);
                 const isCompleted = index <= currentIndex;
@@ -675,7 +797,8 @@ const Orders = () => {
                   </div>
                 );
               })}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}

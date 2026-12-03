@@ -29,7 +29,7 @@ const resolveLiveBaseUrl = (url) => {
 
 const STATUS_OPTIONS = [
   "Order Placed",
-  "Packing",
+  "Processing",
   "Shipped",
   "Out for Delivery",
   "Delivered",
