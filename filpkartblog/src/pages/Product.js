@@ -54,6 +54,16 @@ const Product = () => {
   const [activeTab, setActiveTab] = useState("description");
   const [quantity, setQuantity] = useState(1);
 
+  // Interactive Image Zoom & Lightbox States
+  const [isZooming, setIsZooming] = useState(false);
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const [showLightbox, setShowLightbox] = useState(false);
+  const [lightboxZoom, setLightboxZoom] = useState(1);
+
+  // Size Guide Modal & Cart Feedback States
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
   // =========================================
   // ADMIN STOCK OVERRIDES LIVE SYNC
   // =========================================
@@ -284,8 +294,52 @@ const Product = () => {
     setLoading(false);
   }, [products, productId]);
 
-  const productSizes = productData ? extractSizes(productData.sizes) : [];
+  const rawSizes = productData ? extractSizes(productData.sizes) : [];
+  const isApparelProduct = (() => {
+    const cat = String(productData?.category || "").toLowerCase();
+    const sub = String(productData?.subCategory || "").toLowerCase();
+    return (
+      ["men", "women", "kids", "fashion"].includes(cat) ||
+      ["topwear", "bottomwear", "winterwear"].includes(sub)
+    );
+  })();
+  const productSizes =
+    rawSizes.length > 0
+      ? rawSizes
+      : isApparelProduct
+      ? ["S", "M", "L", "XL", "XXL"]
+      : [];
+
   const productImages = productData ? extractImages(productData) : [];
+  const currentImageIndex = Math.max(0, productImages.indexOf(image));
+
+  const handlePrevImage = () => {
+    if (productImages.length <= 1) return;
+    const prevIdx = (currentImageIndex - 1 + productImages.length) % productImages.length;
+    setImage(productImages[prevIdx]);
+  };
+
+  const handleNextImage = () => {
+    if (productImages.length <= 1) return;
+    const nextIdx = (currentImageIndex + 1) % productImages.length;
+    setImage(productImages[nextIdx]);
+  };
+
+  const handleImageMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setZoomPos({ x, y });
+  };
+
+  const numericStockCount =
+    productData?.stock !== undefined && !isNaN(Number(productData.stock))
+      ? Math.max(0, Number(productData.stock))
+      : null;
+  const maxAllowedQty =
+    numericStockCount !== null && numericStockCount > 0
+      ? Math.min(99, numericStockCount)
+      : 99;
 
   const handleSelectSize = (selectedSize) => {
     setSize(selectedSize);
@@ -296,15 +350,15 @@ const Product = () => {
     const parsed = parseInt(val, 10);
     if (isNaN(parsed) || parsed < 1) {
       setQuantity(1);
-    } else if (parsed > 99) {
-      setQuantity(99);
+    } else if (parsed > maxAllowedQty) {
+      setQuantity(maxAllowedQty);
     } else {
       setQuantity(parsed);
     }
   };
 
   const handleIncrement = () => {
-    setQuantity((q) => Math.min(99, q + 1));
+    setQuantity((q) => Math.min(maxAllowedQty, q + 1));
   };
 
   const handleDecrement = () => {
@@ -341,6 +395,8 @@ const Product = () => {
     const success = addToCart(targetId, chosenSize, quantity);
     if (success) {
       setSizeError(false);
+      setAddedFeedback(true);
+      setTimeout(() => setAddedFeedback(false), 1800);
     }
     return success;
   };
@@ -348,7 +404,7 @@ const Product = () => {
   const handleBuyNow = () => {
     const added = handleAddToCart();
     if (added) {
-      navigate("/cart");
+      navigate("/place-order");
     }
   };
 
@@ -471,10 +527,23 @@ const Product = () => {
               )}
             </div>
 
-            {/* MAIN IMAGE SHOWCASE */}
-            <div className="relative aspect-square w-full flex-1 overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-b from-sky-50/50 via-white to-white sm:w-[78%] flex items-center justify-center p-4 sm:p-6 shadow-xs group">
+            {/* MAIN IMAGE SHOWCASE WITH INTERACTIVE ZOOM */}
+            <div
+              onMouseEnter={() => image && setIsZooming(true)}
+              onMouseLeave={() => setIsZooming(false)}
+              onMouseMove={handleImageMouseMove}
+              onClick={() => {
+                if (image) {
+                  setLightboxZoom(1);
+                  setShowLightbox(true);
+                }
+              }}
+              className={`relative aspect-square w-full flex-1 overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-b from-sky-50/50 via-white to-white sm:w-[78%] flex items-center justify-center p-4 sm:p-6 shadow-xs group ${
+                image ? "cursor-zoom-in" : ""
+              }`}
+            >
               {/* Badges on Image */}
-              <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
+              <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start pointer-events-none">
                 {Boolean(productData.bestseller) && (
                   <span className="rounded-full bg-gradient-to-r from-sky-600 to-blue-600 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm flex items-center gap-1">
                     <span className="text-amber-300 text-xs">★</span> Bestseller
@@ -489,11 +558,73 @@ const Product = () => {
                 )}
               </div>
 
+              {/* Top-Right Zoom & Image Count Controls */}
+              {image && (
+                <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+                  {productImages.length > 1 && (
+                    <span className="rounded-full bg-slate-900/75 text-white text-[10px] font-bold px-2.5 py-1 backdrop-blur-xs">
+                      {currentImageIndex + 1} / {productImages.length}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setLightboxZoom(1.5);
+                      setShowLightbox(true);
+                    }}
+                    className="w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-sky-200 text-sky-700 flex items-center justify-center shadow-xs transition active:scale-95 cursor-pointer"
+                    title="Zoom / Fullscreen view"
+                    aria-label="Zoom image"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+
+              {/* Previous / Next Gallery Arrows */}
+              {productImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handlePrevImage();
+                    }}
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-sky-200 text-slate-700 hover:text-sky-600 shadow-sm flex items-center justify-center transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 active:scale-90 cursor-pointer"
+                    aria-label="Previous image"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleNextImage();
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-sky-200 text-slate-700 hover:text-sky-600 shadow-sm flex items-center justify-center transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100 active:scale-90 cursor-pointer"
+                    aria-label="Next image"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </>
+              )}
+
               {image ? (
                 <img
                   src={formatProductImage(image, backendUrl)}
                   alt={productData.name || "Product"}
-                  className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
+                  style={{
+                    transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                    transform: isZooming ? "scale(2.1)" : "scale(1)",
+                  }}
+                  className="h-full w-full object-contain mix-blend-multiply transition-transform duration-200 ease-out select-none"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = "https://placehold.co/600x600?text=Forever";
@@ -503,6 +634,13 @@ const Product = () => {
                 <div className="flex h-full w-full items-center justify-center text-sm font-medium text-sky-400">
                   No image available
                 </div>
+              )}
+
+              {/* Subtle Hover Hint */}
+              {image && !isZooming && (
+                <span className="hidden sm:inline-flex items-center gap-1 absolute bottom-3 right-3 z-10 rounded-full bg-white/90 border border-sky-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500 shadow-2xs pointer-events-none">
+                  🔍 Hover to zoom · Click to expand
+                </span>
               )}
             </div>
           </div>
@@ -530,7 +668,11 @@ const Product = () => {
                       effectiveInStock ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
                     }`}
                   />
-                  {effectiveInStock ? "In Stock" : "Out of Stock"}
+                  {effectiveInStock
+                    ? numericStockCount !== null && numericStockCount <= 10
+                      ? `In Stock · Only ${numericStockCount} left`
+                      : "In Stock · Ready to Ship"
+                    : "Out of Stock"}
                 </span>
               </div>
 
@@ -624,10 +766,21 @@ const Product = () => {
               ========================================= */}
               {productSizes.length > 0 && (
                 <div className="pt-2">
-                  <div className="mb-2.5 flex items-center justify-between">
-                    <p className="text-xs sm:text-sm font-bold text-slate-900">
-                      Select Size <span className="text-rose-500">*</span>
-                    </p>
+                  <div className="mb-2.5 flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs sm:text-sm font-bold text-slate-900">
+                        Select Size <span className="text-rose-500">*</span>
+                      </p>
+                      {isApparelProduct && (
+                        <button
+                          type="button"
+                          onClick={() => setShowSizeGuide(true)}
+                          className="text-[11px] font-bold text-sky-600 hover:text-sky-800 underline underline-offset-2 cursor-pointer"
+                        >
+                          📏 Size Guide
+                        </button>
+                      )}
+                    </div>
                     {size ? (
                       <span className="text-xs text-slate-500">
                         Selected: <strong className="text-sky-600 font-bold">{size}</strong>
@@ -649,7 +802,8 @@ const Product = () => {
                           type="button"
                           key={`size-${index}`}
                           onClick={() => handleSelectSize(item)}
-                          className={`min-w-[52px] rounded-xl border px-4 py-2 text-xs sm:text-sm font-bold transition-all ${
+                          disabled={!effectiveInStock}
+                          className={`min-w-[52px] rounded-xl border px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                             isSelected
                               ? "border-sky-600 bg-sky-600 text-white shadow-md shadow-sky-600/20 scale-[1.02]"
                               : sizeError
@@ -669,38 +823,47 @@ const Product = () => {
                   QUANTITY & ACTION BUTTONS
               ========================================= */}
               <div className="pt-3 space-y-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold text-slate-700">Quantity:</span>
-                  <div className="flex items-center rounded-xl border border-sky-200 bg-white overflow-hidden shadow-2xs">
-                    <button
-                      type="button"
-                      onClick={handleDecrement}
-                      className="px-3 py-1.5 text-slate-600 hover:bg-sky-50 hover:text-sky-600 transition disabled:opacity-40 font-bold"
-                      disabled={quantity <= 1 || !effectiveInStock}
-                      aria-label="Decrease quantity"
-                    >
-                      -
-                    </button>
-                    <input
-                      type="number"
-                      min="1"
-                      max="99"
-                      disabled={!effectiveInStock}
-                      value={quantity}
-                      onChange={(e) => handleQuantityChange(e.target.value)}
-                      className="w-12 text-center text-xs font-extrabold text-slate-800 outline-none disabled:bg-slate-50"
-                      aria-label="Product quantity"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleIncrement}
-                      className="px-3 py-1.5 text-slate-600 hover:bg-sky-50 hover:text-sky-600 transition disabled:opacity-40 font-bold"
-                      disabled={quantity >= 99 || !effectiveInStock}
-                      aria-label="Increase quantity"
-                    >
-                      +
-                    </button>
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-bold text-slate-700">Quantity:</span>
+                    <div className="flex items-center rounded-xl border border-sky-200 bg-white overflow-hidden shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={handleDecrement}
+                        className="px-3.5 py-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600 transition disabled:opacity-40 font-bold cursor-pointer"
+                        disabled={quantity <= 1 || !effectiveInStock}
+                        aria-label="Decrease quantity"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min="1"
+                        max={maxAllowedQty}
+                        disabled={!effectiveInStock}
+                        value={quantity}
+                        onChange={(e) => handleQuantityChange(e.target.value)}
+                        className="w-12 text-center text-xs font-extrabold text-slate-800 outline-none disabled:bg-slate-50"
+                        aria-label="Product quantity"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleIncrement}
+                        className="px-3.5 py-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600 transition disabled:opacity-40 font-bold cursor-pointer"
+                        disabled={quantity >= maxAllowedQty || !effectiveInStock}
+                        aria-label="Increase quantity"
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Total:{" "}
+                    <strong className="text-slate-900 text-xs">
+                      {currency}
+                      {(numericPrice * quantity).toLocaleString("en-IN")}
+                    </strong>
+                  </span>
                 </div>
 
                 {/* Primary Dual Actions: Add to Cart & Buy Now */}
@@ -712,13 +875,24 @@ const Product = () => {
                     className={`rounded-xl px-2 sm:px-6 py-3 sm:py-3.5 text-xs sm:text-sm font-bold tracking-wide transition-all shadow-xs flex items-center justify-center gap-1.5 sm:gap-2 ${
                       !effectiveInStock
                         ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
+                        : addedFeedback
+                        ? "bg-emerald-600 border-2 border-emerald-600 text-white shadow-md shadow-emerald-600/20"
                         : "bg-white border-2 border-sky-600 text-sky-600 hover:bg-sky-50 active:scale-[0.98] cursor-pointer"
                     }`}
                   >
-                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                    </svg>
-                    <span className="truncate">ADD TO CART</span>
+                    {addedFeedback ? (
+                      <>
+                        <span>✓</span>
+                        <span className="truncate">ADDED TO CART</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        <span className="truncate">ADD TO CART</span>
+                      </>
+                    )}
                   </button>
 
                   <button
@@ -811,35 +985,65 @@ const Product = () => {
         {/* Tab Body */}
         <div className="p-6 sm:p-8 text-sm text-slate-600">
           {activeTab === "description" && (
-            <div className="space-y-4 leading-relaxed max-w-4xl">
-              <h3 className="text-base font-bold text-slate-900">Product Overview</h3>
-              <p>
-                {productData.description ||
-                  "This premium product is crafted from top-grade materials to deliver enduring style, superior comfort, and versatile everyday utility."}
-              </p>
-              <div className="pt-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">Key Highlights</h4>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <li className="flex items-center gap-2">
-                    <span className="text-sky-600 font-bold">✓</span> Breathable, durable, and premium grade fabric
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-sky-600 font-bold">✓</span> Tailored precision fit suitable for all day wear
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-sky-600 font-bold">✓</span> Color-fast finish resistant to routine laundering
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-sky-600 font-bold">✓</span> Authentic Forever Assured quality standards
-                  </li>
-                </ul>
+            <div className="space-y-6 leading-relaxed max-w-4xl">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 mb-2">Product Description</h3>
+                <p className="text-slate-600">
+                  {productData.description ||
+                    "This premium product is crafted from top-grade materials to deliver enduring style, superior comfort, and versatile everyday utility."}
+                </p>
+              </div>
+
+              {/* Material & Care Details Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-sky-800 flex items-center gap-1.5">
+                    <span>🧵</span> Material &amp; Craftsmanship
+                  </h4>
+                  <ul className="space-y-1.5 text-xs text-slate-700">
+                    <li>
+                      <strong className="text-slate-900">Material Composition:</strong>{" "}
+                      {productData.material ||
+                        (isApparelProduct
+                          ? "100% Premium Combed Cotton / Breathable Blend"
+                          : "High-Grade Durable Engineered Finish")}
+                    </li>
+                    <li>
+                      <strong className="text-slate-900">Fit &amp; Finish:</strong>{" "}
+                      {productData.fit || (isApparelProduct ? "Regular Tailored Fit" : "Precision Ergonomic Build")}
+                    </li>
+                    <li>
+                      <strong className="text-slate-900">Texture &amp; Feel:</strong> Soft-touch, skin-friendly &amp; fade-resistant
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-sky-800 flex items-center gap-1.5">
+                    <span>✨</span> Care &amp; Highlights
+                  </h4>
+                  <ul className="space-y-1.5 text-xs text-slate-700">
+                    <li className="flex items-center gap-2">
+                      <span className="text-sky-600 font-bold">✓</span>{" "}
+                      {isApparelProduct
+                        ? "Machine wash cold with like colors; do not bleach"
+                        : "Wipe clean with a soft dry cloth; avoid harsh chemicals"}
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-sky-600 font-bold">✓</span> Color-fast &amp; shrink-resistant tested quality
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-sky-600 font-bold">✓</span> Authentic Forever Assured quality guarantee
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
           )}
 
           {activeTab === "specifications" && (
             <div className="max-w-2xl space-y-3">
-              <h3 className="text-base font-bold text-slate-900 mb-3">Specifications</h3>
+              <h3 className="text-base font-bold text-slate-900 mb-3">Product Specifications &amp; Material Details</h3>
               <div className="rounded-xl border border-sky-100 overflow-hidden divide-y divide-sky-100 text-xs">
                 <div className="grid grid-cols-3 p-3 bg-sky-50/40">
                   <span className="font-bold text-slate-700">Category</span>
@@ -850,9 +1054,22 @@ const Product = () => {
                   <span className="col-span-2 text-slate-900 capitalize">{productData.subCategory || "Fashion / Lifestyle"}</span>
                 </div>
                 <div className="grid grid-cols-3 p-3 bg-sky-50/40">
+                  <span className="font-bold text-slate-700">Material / Fabric</span>
+                  <span className="col-span-2 text-slate-900">
+                    {productData.material ||
+                      (isApparelProduct ? "100% Premium Combed Cotton Blend" : "Premium Grade Composite")}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 p-3 bg-white">
                   <span className="font-bold text-slate-700">Available Sizes</span>
                   <span className="col-span-2 text-slate-900">
                     {productSizes.length > 0 ? productSizes.join(", ") : "Standard Regular"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 p-3 bg-sky-50/40">
+                  <span className="font-bold text-slate-700">Stock Status</span>
+                  <span className={`col-span-2 font-bold ${effectiveInStock ? "text-emerald-700" : "text-rose-600"}`}>
+                    {effectiveInStock ? "In Stock (Ready to Dispatch)" : "Currently Out of Stock"}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 p-3 bg-white">
@@ -1058,6 +1275,153 @@ const Product = () => {
         subCategory={productData.subCategory}
         currentProductId={productData._id || productData.id}
       />
+
+      {/* =========================================
+          FULLSCREEN IMAGE ZOOM LIGHTBOX MODAL
+      ========================================= */}
+      {showLightbox && image && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-between p-4 sm:p-6 animate-fadeIn"
+          onClick={() => setShowLightbox(false)}
+        >
+          {/* Top Bar */}
+          <div
+            className="w-full max-w-5xl flex items-center justify-between text-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="text-xs sm:text-sm font-bold truncate max-w-[60%]">
+              {productData.name}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLightboxZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+              <span className="text-xs font-bold w-12 text-center">{lightboxZoom}x</span>
+              <button
+                type="button"
+                onClick={() => setLightboxZoom((z) => Math.min(2.5, Number((z + 0.5).toFixed(1))))}
+                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowLightbox(false)}
+                className="ml-2 w-9 h-9 rounded-full bg-white/15 hover:bg-rose-500 text-white font-bold flex items-center justify-center transition cursor-pointer"
+                aria-label="Close lightbox"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {/* Zoomable Image Stage */}
+          <div
+            className="flex-1 w-full max-w-4xl flex items-center justify-center overflow-auto my-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={formatProductImage(image, backendUrl)}
+              alt={productData.name}
+              style={{ transform: `scale(${lightboxZoom})` }}
+              className="max-h-[70vh] w-auto object-contain rounded-xl bg-white p-4 transition-transform duration-200"
+            />
+          </div>
+
+          {/* Bottom Thumbnails */}
+          {productImages.length > 1 && (
+            <div
+              className="flex items-center gap-2 overflow-x-auto max-w-full pb-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {productImages.map((item, idx) => (
+                <button
+                  key={`lb-thumb-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    setImage(item);
+                    setLightboxZoom(1);
+                  }}
+                  className={`w-14 h-14 rounded-xl overflow-hidden border-2 bg-white p-1 shrink-0 cursor-pointer transition ${
+                    image === item ? "border-sky-400 scale-105" : "border-white/30 opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={formatProductImage(item, backendUrl)}
+                    alt={`Preview ${idx + 1}`}
+                    className="w-full h-full object-contain"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =========================================
+          SIZE GUIDE MODAL (S, M, L, XL, XXL)
+      ========================================= */}
+      {showSizeGuide && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+          onClick={() => setShowSizeGuide(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-sky-100 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-sky-100 pb-3">
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+                <span>📏</span> Apparel Size Guide (Inches)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowSizeGuide(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="bg-sky-50 text-sky-900 font-bold border-b border-sky-100">
+                    <th className="py-2.5 px-3">Size</th>
+                    <th className="py-2.5 px-3">Chest</th>
+                    <th className="py-2.5 px-3">Shoulder</th>
+                    <th className="py-2.5 px-3">Length</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {[
+                    { size: "S", chest: "38", shoulder: "17.0", length: "27.0" },
+                    { size: "M", chest: "40", shoulder: "17.5", length: "28.0" },
+                    { size: "L", chest: "42", shoulder: "18.0", length: "29.0" },
+                    { size: "XL", chest: "44", shoulder: "18.8", length: "30.0" },
+                    { size: "XXL", chest: "46", shoulder: "19.5", length: "31.0" },
+                  ].map((row) => (
+                    <tr key={row.size} className="hover:bg-sky-50/40">
+                      <td className="py-2 px-3 font-black text-sky-700">{row.size}</td>
+                      <td className="py-2 px-3">{row.chest}"</td>
+                      <td className="py-2 px-3">{row.shoulder}"</td>
+                      <td className="py-2 px-3">{row.length}"</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              Tip: If you prefer a relaxed fit, consider sizing up one size.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
