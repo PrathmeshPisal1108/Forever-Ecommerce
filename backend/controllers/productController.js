@@ -1272,11 +1272,41 @@ const updateProduct = async (req, res) => {
       }
     }
 
-    const updated = await productModel.findByIdAndUpdate(
-      targetId,
-      { $set: updateFields },
-      { new: true }
-    );
+    let updated = null;
+
+    if (mongoose.Types.ObjectId.isValid(String(targetId))) {
+      updated = await productModel.findByIdAndUpdate(
+        targetId,
+        { $set: updateFields },
+        { new: true }
+      );
+    }
+
+    // Fallback for asset-catalog items (non-ObjectId IDs like "aaa1"):
+    // Update by exact name if present, otherwise create a new DB record so edits & uploaded images persist!
+    if (!updated && updateFields.name) {
+      const existingByName = await productModel.findOne({ name: updateFields.name });
+      if (existingByName) {
+        updated = await productModel.findByIdAndUpdate(
+          existingByName._id,
+          { $set: updateFields },
+          { new: true }
+        );
+      } else {
+        updated = await productModel.create({
+          name: updateFields.name,
+          description: updateFields.description || "Forever collection product",
+          price: updateFields.price !== undefined ? updateFields.price : 0,
+          category: updateFields.category || "Men",
+          subCategory: updateFields.subCategory || "Topwear",
+          sizes: updateFields.sizes || ["S", "M", "L", "XL", "XXL"],
+          bestseller: Boolean(updateFields.bestseller),
+          inStock: updateFields.inStock !== undefined ? updateFields.inStock : true,
+          image: Array.isArray(updateFields.image) ? updateFields.image : [],
+          date: Date.now(),
+        });
+      }
+    }
 
     if (!updated) {
       return res.status(404).json({

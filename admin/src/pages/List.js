@@ -71,6 +71,7 @@ const List = ({ token }) => {
 
     setEditingProduct({
       id: item._id || item.id,
+      isAssetOnly: Boolean(item.isAssetOnly),
       name: item.name || "",
       price: item.price || "",
       category: item.category || "Men",
@@ -89,11 +90,18 @@ const List = ({ token }) => {
     const preview = URL.createObjectURL(file);
     setEditingProduct((prev) => {
       if (!prev) return prev;
+      const nextExisting = [...prev.existingImages];
       const nextFiles = [...prev.newImageFiles];
       const nextPreviews = [...prev.previewUrls];
+      nextExisting[slotIdx] = "";
       nextFiles[slotIdx] = file;
       nextPreviews[slotIdx] = preview;
-      return { ...prev, newImageFiles: nextFiles, previewUrls: nextPreviews };
+      return {
+        ...prev,
+        existingImages: nextExisting,
+        newImageFiles: nextFiles,
+        previewUrls: nextPreviews,
+      };
     });
   };
 
@@ -121,6 +129,20 @@ const List = ({ token }) => {
       toast.error("Product name is required");
       return;
     }
+
+    const activeToken = (
+      token ||
+      localStorage.getItem("adminToken") ||
+      ""
+    )
+      .replace(/^["']|["']$/g, "")
+      .trim();
+
+    if (!activeToken) {
+      toast.error("Admin session expired. Please login again.");
+      return;
+    }
+
     setSavingEdit(true);
     try {
       const baseUrl = resolveLiveBaseUrl(backendUrl);
@@ -142,7 +164,10 @@ const List = ({ token }) => {
       });
 
       const res = await axios.post(`${baseUrl}/api/product/update`, formData, {
-        headers: { token, Authorization: `Bearer ${token}` },
+        headers: {
+          token: activeToken,
+          Authorization: `Bearer ${activeToken}`,
+        },
       });
       if (res.data?.success) {
         toast.success("Product & images updated!");
@@ -443,7 +468,10 @@ const List = ({ token }) => {
       img.startsWith("http://") ||
       img.startsWith("https://") ||
       img.startsWith("data:") ||
-      img.startsWith("blob:")
+      img.startsWith("blob:") ||
+      img.startsWith("/static/") ||
+      img.startsWith("static/") ||
+      img.includes("/static/media/")
     ) {
       return img;
     }
@@ -1103,7 +1131,10 @@ const List = ({ token }) => {
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            onChange={(e) => handleEditImageChange(slotIdx, e.target.files?.[0])}
+                            onChange={(e) => {
+                              handleEditImageChange(slotIdx, e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
                           />
                         </label>
                         {preview && (
