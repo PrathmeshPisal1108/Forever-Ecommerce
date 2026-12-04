@@ -37,6 +37,33 @@ const resolveBackendUrl = () => {
 
 const backendUrl = resolveBackendUrl();
 
+export const normalizeProductSizes = (rawSizes) => {
+  if (!rawSizes) return [];
+  if (Array.isArray(rawSizes)) {
+    return rawSizes.map((s) => String(s).trim()).filter(Boolean);
+  }
+  if (typeof rawSizes === "string") {
+    const trimmed = rawSizes.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.map((s) => String(s).trim()).filter(Boolean);
+      }
+      if (typeof parsed === "string" || typeof parsed === "number") {
+        return [String(parsed).trim()].filter(Boolean);
+      }
+    } catch {
+      // fallback to comma-separated
+    }
+    return trimmed
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+};
+
 /**
  * Normalizes an image path to work seamlessly with frontend assets, backend uploads, and external URLs.
  */
@@ -155,23 +182,40 @@ const ShopContextProvider = (props) => {
           return {
             ...item,
             image: formattedImages.length > 0 ? formattedImages : item.image,
+            sizes: normalizeProductSizes(item.sizes),
           };
         });
 
-        // Merge backend products with initial catalog products so nothing is lost
+        // Merge backend products with initial catalog products, replacing matching IDs OR names
         const combinedMap = new Map();
+        const nameToKey = new Map();
 
         // 1. Add all initial catalog products from assets
         (initialProducts || []).forEach((item) => {
           if (item && item._id) {
-            combinedMap.set(String(item._id), item);
+            const id = String(item._id);
+            combinedMap.set(id, item);
+            if (item.name) {
+              nameToKey.set(String(item.name).trim().toLowerCase(), id);
+            }
           }
         });
 
-        // 2. Add or overwrite with backend database products
+        // 2. Add or overwrite with backend database products (by _id or matching name)
         normalizedBackend.forEach((item) => {
           if (item && item._id) {
-            combinedMap.set(String(item._id), item);
+            const id = String(item._id);
+            const normName = item.name ? String(item.name).trim().toLowerCase() : "";
+            if (normName && nameToKey.has(normName)) {
+              const oldKey = nameToKey.get(normName);
+              if (oldKey !== id) {
+                combinedMap.delete(oldKey);
+              }
+            }
+            combinedMap.set(id, item);
+            if (normName) {
+              nameToKey.set(normName, id);
+            }
           }
         });
 
@@ -248,6 +292,35 @@ const ShopContextProvider = (props) => {
     fetchStockOverrides();
   }, [fetchStockOverrides]);
 
+  // Refresh product catalog when window regains focus or admin updates a product
+  useEffect(() => {
+    const handleRefresh = () => {
+      getProductsData();
+    };
+    const handleStorage = (e) => {
+      if (e.key === "forever_product_updated") {
+        getProductsData();
+      }
+    };
+
+    window.addEventListener("focus", handleRefresh);
+    window.addEventListener("storage", handleStorage);
+
+    let bc;
+    try {
+      bc = new BroadcastChannel("forever_product_channel");
+      bc.onmessage = () => getProductsData();
+    } catch {}
+
+    return () => {
+      window.removeEventListener("focus", handleRefresh);
+      window.removeEventListener("storage", handleStorage);
+      try {
+        bc && bc.close();
+      } catch {}
+    };
+  }, [getProductsData]);
+
   // Save cart to LocalStorage whenever cartItems updates
   useEffect(() => {
     try {
@@ -261,15 +334,13 @@ const ShopContextProvider = (props) => {
    * Add a product to the cart with specified size and quantity
    */
   const addToCart = (itemId, size, quantity = 1) => {
+    const prod = (products || []).find(
+      (p) => String(p._id || p.id) === String(itemId)
+    );
     let cleanSize = typeof size === "string" ? size.trim() : "";
     if (!cleanSize) {
-      const prod = (products || []).find(
-        (p) => String(p._id || p.id) === String(itemId)
-      );
-      cleanSize =
-        prod?.sizes && prod.sizes.length > 0
-          ? String(prod.sizes[0]).trim()
-          : "Standard";
+      const prodSizes = normalizeProductSizes(prod?.sizes);
+      cleanSize = prodSizes.length > 0 ? prodSizes[0] : "Standard";
     }
 
     if (!cleanSize) {
@@ -282,7 +353,11 @@ const ShopContextProvider = (props) => {
 
     try {
       const overrides = JSON.parse(localStorage.getItem("forever_admin_stock_overrides") || "{}");
-      if (overrides[strItemId] === false) {
+      const effectiveInStock =
+        overrides[strItemId] !== undefined
+          ? Boolean(overrides[strItemId])
+          : prod?.inStock !== false;
+      if (!effectiveInStock) {
         toast.error("This product is currently out of stock");
         return false;
       }

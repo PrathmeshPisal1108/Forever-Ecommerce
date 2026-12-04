@@ -3,6 +3,7 @@ import axios from "axios";
 import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
 import { assets, products as assetProducts } from "../assets/assets";
+import { CATEGORY_CATALOG } from "./Add";
 
 const resolveLiveBaseUrl = (url) => {
   if (typeof window !== "undefined") {
@@ -59,7 +60,32 @@ const List = ({ token }) => {
   const [deletingId, setDeletingId] = useState(null);
   const [updatingStockId, setUpdatingStockId] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [customSizeInput, setCustomSizeInput] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
+
+  const normalizeSizesList = (rawSizes) => {
+    if (!rawSizes) return [];
+    if (Array.isArray(rawSizes)) {
+      return rawSizes.map((s) => String(s).trim()).filter(Boolean);
+    }
+    if (typeof rawSizes === "string") {
+      const trimmed = rawSizes.trim();
+      if (!trimmed) return [];
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed.map((s) => String(s).trim()).filter(Boolean);
+        }
+      } catch {
+        // fallback to comma-separated
+      }
+      return trimmed
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    return [];
+  };
 
   const handleOpenEdit = (item) => {
     const rawImgs = Array.isArray(item.image)
@@ -68,21 +94,70 @@ const List = ({ token }) => {
       ? [item.image]
       : [];
     const existingSlots = [0, 1, 2, 3].map((idx) => rawImgs[idx] || "");
+    const initialSizes = normalizeSizesList(item.sizes);
 
+    setCustomSizeInput("");
     setEditingProduct({
       id: item._id || item.id,
       isAssetOnly: Boolean(item.isAssetOnly),
       name: item.name || "",
-      price: item.price || "",
+      price: item.price !== undefined && item.price !== null ? item.price : "",
       category: item.category || "Men",
       subCategory: item.subCategory || "Topwear",
       description: item.description || "",
+      sizes: initialSizes,
       bestseller: Boolean(item.bestseller),
       inStock: item.inStock !== false,
       existingImages: existingSlots,
       newImageFiles: [null, null, null, null],
       previewUrls: existingSlots.map((img) => (img ? getProductImage(img) : "")),
     });
+  };
+
+  const handleEditCategoryChange = (newCat) => {
+    const config = CATEGORY_CATALOG[newCat];
+    setEditingProduct((prev) => {
+      if (!prev) return prev;
+      const validSubs = config?.subCategories || [];
+      const nextSub =
+        validSubs.length > 0 && !validSubs.includes(prev.subCategory)
+          ? validSubs[0]
+          : prev.subCategory;
+      return {
+        ...prev,
+        category: newCat,
+        subCategory: nextSub,
+      };
+    });
+  };
+
+  const handleToggleEditSize = (sizeVal) => {
+    setEditingProduct((prev) => {
+      if (!prev) return prev;
+      const current = prev.sizes || [];
+      const exists = current.includes(sizeVal);
+      return {
+        ...prev,
+        sizes: exists
+          ? current.filter((s) => s !== sizeVal)
+          : [...current, sizeVal],
+      };
+    });
+  };
+
+  const handleAddCustomEditSize = () => {
+    const val = customSizeInput.trim();
+    if (!val) return;
+    setEditingProduct((prev) => {
+      if (!prev) return prev;
+      const current = prev.sizes || [];
+      if (current.includes(val)) return prev;
+      return {
+        ...prev,
+        sizes: [...current, val],
+      };
+    });
+    setCustomSizeInput("");
   };
 
   const handleEditImageChange = (slotIdx, file) => {
@@ -153,6 +228,7 @@ const List = ({ token }) => {
       formData.append("category", editingProduct.category);
       formData.append("subCategory", editingProduct.subCategory);
       formData.append("description", editingProduct.description);
+      formData.append("sizes", JSON.stringify(editingProduct.sizes || []));
       formData.append("bestseller", String(editingProduct.bestseller));
       formData.append("inStock", String(editingProduct.inStock));
       formData.append("existingImages", JSON.stringify(editingProduct.existingImages));
@@ -170,7 +246,17 @@ const List = ({ token }) => {
         },
       });
       if (res.data?.success) {
-        toast.success("Product & images updated!");
+        saveStockOverride(editingProduct.id, editingProduct.inStock);
+        if (res.data?.product?._id) {
+          saveStockOverride(String(res.data.product._id), editingProduct.inStock);
+        }
+        toast.success("Product updated successfully!");
+        try {
+          localStorage.setItem("forever_product_updated", String(Date.now()));
+          const bc = new BroadcastChannel("forever_product_channel");
+          bc.postMessage({ type: "PRODUCT_UPDATED", id: editingProduct.id });
+          bc.close();
+        } catch {}
         setEditingProduct(null);
         fetchList();
       } else {
@@ -1169,6 +1255,7 @@ const List = ({ token }) => {
                   <label className="block font-bold text-slate-600 mb-1">Price ({currencySymbol})</label>
                   <input
                     type="number"
+                    min="0"
                     value={editingProduct.price}
                     onChange={(e) => setEditingProduct((p) => ({ ...p, price: e.target.value }))}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
@@ -1177,23 +1264,132 @@ const List = ({ token }) => {
                 </div>
                 <div>
                   <label className="block font-bold text-slate-600 mb-1">Category</label>
-                  <input
-                    type="text"
+                  <select
                     value={editingProduct.category}
-                    onChange={(e) => setEditingProduct((p) => ({ ...p, category: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
-                  />
+                    onChange={(e) => handleEditCategoryChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0] bg-white cursor-pointer"
+                  >
+                    {!CATEGORY_CATALOG[editingProduct.category] && editingProduct.category && (
+                      <option value={editingProduct.category}>{editingProduct.category}</option>
+                    )}
+                    {Object.entries(CATEGORY_CATALOG).map(([catKey, cfg]) => (
+                      <option key={catKey} value={catKey}>
+                        {cfg.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
               <div>
                 <label className="block font-bold text-slate-600 mb-1">Sub-Category</label>
-                <input
-                  type="text"
-                  value={editingProduct.subCategory}
-                  onChange={(e) => setEditingProduct((p) => ({ ...p, subCategory: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
-                />
+                <div className="flex gap-2">
+                  <select
+                    value={
+                      CATEGORY_CATALOG[editingProduct.category]?.subCategories?.includes(
+                        editingProduct.subCategory
+                      )
+                        ? editingProduct.subCategory
+                        : "__custom__"
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val !== "__custom__") {
+                        setEditingProduct((p) => ({ ...p, subCategory: val }));
+                      }
+                    }}
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0] bg-white cursor-pointer"
+                  >
+                    {(CATEGORY_CATALOG[editingProduct.category]?.subCategories || ["General"]).map(
+                      (sub) => (
+                        <option key={sub} value={sub}>
+                          {sub}
+                        </option>
+                      )
+                    )}
+                    <option value="__custom__">Custom Sub-Category...</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={editingProduct.subCategory}
+                    onChange={(e) => setEditingProduct((p) => ({ ...p, subCategory: e.target.value }))}
+                    placeholder="Sub-category"
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
+                  />
+                </div>
+              </div>
+
+              {/* Select Sizes / Variants Editor */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-bold text-slate-600">
+                    Select Sizes / Variants ({(editingProduct.sizes || []).length} selected)
+                  </label>
+                  {(editingProduct.sizes || []).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingProduct((p) => ({ ...p, sizes: [] }))}
+                      className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
+                    >
+                      Clear All
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {Array.from(
+                    new Set([
+                      ...(CATEGORY_CATALOG[editingProduct.category]?.defaultSizes || [
+                        "S",
+                        "M",
+                        "L",
+                        "XL",
+                        "XXL",
+                        "Standard",
+                      ]),
+                      ...(editingProduct.sizes || []),
+                    ])
+                  ).map((sz) => {
+                    const isSelected = (editingProduct.sizes || []).includes(sz);
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => handleToggleEditSize(sz)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                          isSelected
+                            ? "bg-[#2874f0] text-white border-[#2874f0] shadow-2xs"
+                            : "bg-slate-50 text-slate-700 border-slate-200 hover:border-sky-300"
+                        }`}
+                      >
+                        {isSelected ? `✓ ${sz}` : sz}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customSizeInput}
+                    onChange={(e) => setCustomSizeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddCustomEditSize();
+                      }
+                    }}
+                    placeholder="Add custom size (e.g. 512 GB, 3XL, Pack of 2)"
+                    className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomEditSize}
+                    className="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold cursor-pointer"
+                  >
+                    + Add
+                  </button>
+                </div>
               </div>
 
               <div>

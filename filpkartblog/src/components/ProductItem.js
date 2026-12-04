@@ -1,6 +1,6 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ShopContext, formatProductImage } from "../context/ShopContext";
+import { ShopContext, formatProductImage, normalizeProductSizes } from "../context/ShopContext";
 
 const ProductItem = ({
   id,
@@ -13,14 +13,34 @@ const ProductItem = ({
   ratingCount,
   category,
   subCategory,
+  sizes,
   bestseller,
   flipkartAssured = true,
   foreverAssured = true,
   inStock = true,
 }) => {
-  const { currency, backendUrl, addToCart } = useContext(ShopContext);
+  const { currency, backendUrl, addToCart, products } = useContext(ShopContext);
   const [isLiked, setIsLiked] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
+
+  const sizeList = useMemo(() => {
+    const direct = normalizeProductSizes(sizes);
+    if (direct.length > 0) return direct;
+    const matched = (products || []).find(
+      (p) => String(p._id || p.id) === String(id)
+    );
+    return normalizeProductSizes(matched?.sizes);
+  }, [sizes, products, id]);
+
+  const [selectedSize, setSelectedSize] = useState(() => sizeList[0] || "");
+
+  useEffect(() => {
+    if (sizeList.length === 0) {
+      setSelectedSize("");
+    } else if (!sizeList.includes(selectedSize)) {
+      setSelectedSize(sizeList[0]);
+    }
+  }, [sizeList, selectedSize]);
 
   // =========================================
   // PREPARE PRODUCT IMAGES
@@ -79,8 +99,9 @@ const ProductItem = ({
     e.stopPropagation();
     if (!inStock || addingToCart) return;
 
+    const chosenSize = selectedSize || sizeList[0] || "";
     setAddingToCart(true);
-    addToCart(id, "", 1);
+    addToCart(id, chosenSize, 1);
     setTimeout(() => {
       setAddingToCart(false);
     }, 600);
@@ -268,6 +289,38 @@ const ProductItem = ({
                 </span>
               )}
             </div>
+
+            {/* Select Size Pills */}
+            {sizeList.length > 0 && inStock && (
+              <div className="flex items-center gap-1 flex-wrap pt-1">
+                {sizeList.slice(0, 4).map((sz) => {
+                  const isActive = selectedSize === sz;
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setSelectedSize(sz);
+                      }}
+                      className={`px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold border transition cursor-pointer ${
+                        isActive
+                          ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
+                          : "bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-400 hover:text-blue-600"
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+                {sizeList.length > 4 && (
+                  <span className="text-[9px] text-slate-400 font-semibold">
+                    +{sizeList.length - 4}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

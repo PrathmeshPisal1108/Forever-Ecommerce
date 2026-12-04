@@ -143,6 +143,8 @@ const Collection = () => {
   // =========================================
   const catalogProducts = useMemo(() => {
     const combinedMap = new Map();
+    const nameToKey = new Map();
+
     // 1. Add all initial asset products (all 90+ Flipkart & Forever items)
     (defaultAssetProducts || []).forEach((item) => {
       if (item && (item._id || item.id)) {
@@ -155,13 +157,24 @@ const Collection = () => {
             ? Boolean(item.inStock)
             : true;
         combinedMap.set(id, { ...item, inStock });
+        if (item.name) {
+          nameToKey.set(String(item.name).trim().toLowerCase(), id);
+        }
       }
     });
-    // 2. Add or override with context products
+
+    // 2. Add or override with context/backend products (matching by ID or product name)
     if (Array.isArray(products) && products.length > 0) {
       products.forEach((item) => {
         if (item && (item._id || item.id)) {
           const id = String(item._id || item.id);
+          const normName = item.name ? String(item.name).trim().toLowerCase() : "";
+          if (normName && nameToKey.has(normName)) {
+            const oldKey = nameToKey.get(normName);
+            if (oldKey !== id) {
+              combinedMap.delete(oldKey);
+            }
+          }
           const override = stockOverrides[id];
           const inStock =
             override !== undefined
@@ -170,6 +183,9 @@ const Collection = () => {
               ? Boolean(item.inStock)
               : true;
           combinedMap.set(id, { ...item, inStock });
+          if (normName) {
+            nameToKey.set(normName, id);
+          }
         }
       });
     }
@@ -1469,6 +1485,7 @@ const Collection = () => {
                     category={item.category}
                     subCategory={item.subCategory}
                     bestseller={item.bestseller}
+                    sizes={item.sizes}
                     // flipkartAssured={item.flipkartAssured ?? true}
                     foreverAssured={item.foreverAssured ?? true}
                     inStock={Boolean(item.inStock)}
