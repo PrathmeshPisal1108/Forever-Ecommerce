@@ -80,7 +80,7 @@ const List = ({ token }) => {
       inStock: item.inStock !== false,
       existingImages: existingSlots,
       newImageFiles: [null, null, null, null],
-      previewUrls: existingSlots.map((img) => (img ? getImageUrl(img) : "")),
+      previewUrls: existingSlots.map((img) => (img ? getProductImage(img) : "")),
     });
   };
 
