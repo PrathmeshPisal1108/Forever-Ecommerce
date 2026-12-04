@@ -1177,7 +1177,7 @@ const getStockOverrides = async (req, res) => {
 };
 
 // =====================================================
-// 8. UPDATE PRODUCT DETAILS (Admin Protected)
+// 8. UPDATE PRODUCT DETAILS & IMAGES (Admin Protected)
 // =====================================================
 const updateProduct = async (req, res) => {
   try {
@@ -1192,6 +1192,7 @@ const updateProduct = async (req, res) => {
       sizes,
       bestseller,
       inStock,
+      existingImages,
     } = req.body || {};
 
     const targetId = id || _id;
@@ -1205,12 +1206,71 @@ const updateProduct = async (req, res) => {
     const updateFields = {};
     if (name !== undefined) updateFields.name = String(name).trim();
     if (description !== undefined) updateFields.description = String(description).trim();
-    if (price !== undefined && !isNaN(Number(price))) updateFields.price = Number(price);
+    if (price !== undefined && price !== "" && !isNaN(Number(price))) {
+      updateFields.price = Number(price);
+    }
     if (category !== undefined) updateFields.category = String(category).trim();
     if (subCategory !== undefined) updateFields.subCategory = String(subCategory).trim();
     if (sizes !== undefined) updateFields.sizes = parseSizes(sizes);
-    if (bestseller !== undefined) updateFields.bestseller = Boolean(bestseller);
-    if (inStock !== undefined) updateFields.inStock = Boolean(inStock);
+    if (bestseller !== undefined) {
+      updateFields.bestseller = bestseller === true || bestseller === "true";
+    }
+    if (inStock !== undefined) {
+      updateFields.inStock = inStock === true || inStock === "true";
+    }
+
+    // Handle Image Updates (existingImages slots + newly uploaded image1..image4)
+    let keptSlots = null;
+    if (existingImages !== undefined) {
+      try {
+        keptSlots = Array.isArray(existingImages)
+          ? existingImages
+          : JSON.parse(existingImages);
+      } catch {
+        keptSlots = null;
+      }
+    }
+
+    const filesObj = req.files || {};
+    const slotNames = ["image1", "image2", "image3", "image4"];
+    const hasUploadedFiles = slotNames.some((key) => filesObj[key] && filesObj[key][0]);
+
+    if (keptSlots !== null || hasUploadedFiles) {
+      const finalImages = [];
+      for (let i = 0; i < slotNames.length; i++) {
+        const slotKey = slotNames[i];
+        const uploadedFile = filesObj[slotKey] && filesObj[slotKey][0];
+
+        if (uploadedFile) {
+          let uploadedUrl = "";
+          if (hasCloudinary && uploadedFile.path) {
+            try {
+              const result = await cloudinary.uploader.upload(uploadedFile.path, {
+                resource_type: "image",
+                folder: "products",
+              });
+              uploadedUrl = result.secure_url;
+            } catch {
+              uploadedUrl = "";
+            }
+          }
+          if (!uploadedUrl) {
+            uploadedUrl = uploadedFile.filename
+              ? `/uploads/${uploadedFile.filename}`
+              : uploadedFile.path
+              ? `/uploads/${path.basename(uploadedFile.path)}`
+              : "";
+          }
+          if (uploadedUrl) finalImages.push(uploadedUrl);
+        } else if (keptSlots && keptSlots[i]) {
+          finalImages.push(keptSlots[i]);
+        }
+      }
+
+      if (finalImages.length > 0) {
+        updateFields.image = finalImages;
+      }
+    }
 
     const updated = await productModel.findByIdAndUpdate(
       targetId,

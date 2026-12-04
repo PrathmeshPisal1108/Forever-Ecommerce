@@ -62,6 +62,13 @@ const List = ({ token }) => {
   const [savingEdit, setSavingEdit] = useState(false);
 
   const handleOpenEdit = (item) => {
+    const rawImgs = Array.isArray(item.image)
+      ? item.image
+      : item.image
+      ? [item.image]
+      : [];
+    const existingSlots = [0, 1, 2, 3].map((idx) => rawImgs[idx] || "");
+
     setEditingProduct({
       id: item._id || item.id,
       name: item.name || "",
@@ -71,6 +78,40 @@ const List = ({ token }) => {
       description: item.description || "",
       bestseller: Boolean(item.bestseller),
       inStock: item.inStock !== false,
+      existingImages: existingSlots,
+      newImageFiles: [null, null, null, null],
+      previewUrls: existingSlots.map((img) => (img ? getImageUrl(img) : "")),
+    });
+  };
+
+  const handleEditImageChange = (slotIdx, file) => {
+    if (!file) return;
+    const preview = URL.createObjectURL(file);
+    setEditingProduct((prev) => {
+      if (!prev) return prev;
+      const nextFiles = [...prev.newImageFiles];
+      const nextPreviews = [...prev.previewUrls];
+      nextFiles[slotIdx] = file;
+      nextPreviews[slotIdx] = preview;
+      return { ...prev, newImageFiles: nextFiles, previewUrls: nextPreviews };
+    });
+  };
+
+  const handleRemoveEditImage = (slotIdx) => {
+    setEditingProduct((prev) => {
+      if (!prev) return prev;
+      const nextExisting = [...prev.existingImages];
+      const nextFiles = [...prev.newImageFiles];
+      const nextPreviews = [...prev.previewUrls];
+      nextExisting[slotIdx] = "";
+      nextFiles[slotIdx] = null;
+      nextPreviews[slotIdx] = "";
+      return {
+        ...prev,
+        existingImages: nextExisting,
+        newImageFiles: nextFiles,
+        previewUrls: nextPreviews,
+      };
     });
   };
 
@@ -83,22 +124,28 @@ const List = ({ token }) => {
     setSavingEdit(true);
     try {
       const baseUrl = resolveLiveBaseUrl(backendUrl);
-      const res = await axios.post(
-        `${baseUrl}/api/product/update`,
-        {
-          id: editingProduct.id,
-          name: editingProduct.name.trim(),
-          price: Number(editingProduct.price) || 0,
-          category: editingProduct.category,
-          subCategory: editingProduct.subCategory,
-          description: editingProduct.description,
-          bestseller: editingProduct.bestseller,
-          inStock: editingProduct.inStock,
-        },
-        { headers: { token, Authorization: `Bearer ${token}` } }
-      );
+      const formData = new FormData();
+      formData.append("id", editingProduct.id);
+      formData.append("name", editingProduct.name.trim());
+      formData.append("price", Number(editingProduct.price) || 0);
+      formData.append("category", editingProduct.category);
+      formData.append("subCategory", editingProduct.subCategory);
+      formData.append("description", editingProduct.description);
+      formData.append("bestseller", String(editingProduct.bestseller));
+      formData.append("inStock", String(editingProduct.inStock));
+      formData.append("existingImages", JSON.stringify(editingProduct.existingImages));
+
+      editingProduct.newImageFiles.forEach((file, idx) => {
+        if (file) {
+          formData.append(`image${idx + 1}`, file);
+        }
+      });
+
+      const res = await axios.post(`${baseUrl}/api/product/update`, formData, {
+        headers: { token, Authorization: `Bearer ${token}` },
+      });
       if (res.data?.success) {
-        toast.success("Product updated!");
+        toast.success("Product & images updated!");
         setEditingProduct(null);
         fetchList();
       } else {
@@ -1016,10 +1063,10 @@ const List = ({ token }) => {
           <form
             onSubmit={handleSaveEdit}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-md p-6 space-y-4"
+            className="bg-white rounded-3xl border border-sky-100 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-black text-slate-900">✏️ Edit Product</h3>
+              <h3 className="text-base font-black text-slate-900">✏️ Edit Product &amp; Images</h3>
               <button
                 type="button"
                 onClick={() => setEditingProduct(null)}
@@ -1030,6 +1077,51 @@ const List = ({ token }) => {
             </div>
 
             <div className="space-y-3 text-xs">
+              {/* 4-Slot Product Image Editor */}
+              <div>
+                <label className="block font-bold text-slate-600 mb-1.5">
+                  Product Images (Click to replace or upload)
+                </label>
+                <div className="grid grid-cols-4 gap-2.5">
+                  {[0, 1, 2, 3].map((slotIdx) => {
+                    const preview = editingProduct.previewUrls?.[slotIdx];
+                    return (
+                      <div key={slotIdx} className="relative group">
+                        <label className="flex flex-col items-center justify-center aspect-square rounded-xl border-2 border-dashed border-sky-200 hover:border-[#2874f0] bg-sky-50/40 overflow-hidden cursor-pointer transition">
+                          {preview ? (
+                            <img
+                              src={preview}
+                              alt={`Product ${slotIdx + 1}`}
+                              className="w-full h-full object-contain p-1"
+                            />
+                          ) : (
+                            <span className="text-[10px] font-bold text-slate-400 text-center px-1">
+                              + Img {slotIdx + 1}
+                            </span>
+                          )}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleEditImageChange(slotIdx, e.target.files?.[0])}
+                          />
+                        </label>
+                        {preview && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveEditImage(slotIdx)}
+                            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-sm hover:bg-rose-600 cursor-pointer"
+                            title="Remove image"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div>
                 <label className="block font-bold text-slate-600 mb-1">Product Name</label>
                 <input

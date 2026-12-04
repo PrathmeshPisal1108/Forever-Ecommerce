@@ -70,8 +70,8 @@ const handleMulterUpload = (req, res, next) => {
 // Add new product with image uploads
 productRouter.post("/add", adminAuth, handleMulterUpload, addProduct);
 
-// Update existing product details
-productRouter.post("/update", adminAuth, updateProduct);
+// Update existing product details & images
+productRouter.post("/update", adminAuth, handleMulterUpload, updateProduct);
 
 // Remove product (supports POST and DELETE)
 productRouter.post("/remove", adminAuth, removeProduct);
