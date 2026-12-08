@@ -4,6 +4,14 @@ import LatestCollection from "../components/LatestCollection";
 import BestSeller from "../components/BestSeller";
 import OurPolicy from "../components/OurPolicy";
 import NewsletterBox from "../components/NewsletterBox";
+import nikeLogo from "../assets/brand-logos/nike.svg";
+import levisLogo from "../assets/brand-logos/levis.svg";
+import zaraLogo from "../assets/brand-logos/zara.svg";
+import pumaLogo from "../assets/brand-logos/puma.svg";
+import hmLogo from "../assets/brand-logos/hm.svg";
+import samsungLogo from "../assets/brand-logos/samsung.svg";
+import appleLogo from "../assets/brand-logos/apple.svg";
+import sonyLogo from "../assets/brand-logos/sony.svg";
 
 const Home = () => {
   // ========================================================
@@ -124,14 +132,14 @@ const Home = () => {
   // 3. BRAND HIGHLIGHTS / PARTNER BRANDS
   // ========================================================
   const featuredBrands = [
-    { name: "Nike", tag: "Sport & Street", emoji: "⚡" },
-    { name: "Levi's", tag: "Original Denim", emoji: "👖" },
-    { name: "Zara", tag: "European Runway", emoji: "👗" },
-    { name: "Puma", tag: "Active Fitness", emoji: "🐆" },
-    { name: "H&M", tag: "Conscious Fashion", emoji: "🌿" },
-    { name: "Samsung", tag: "Galaxy Innovation", emoji: "📱" },
-    { name: "Apple", tag: "Pro Performance", emoji: "🍎" },
-    { name: "Sony", tag: "Master Audio", emoji: "🎧" },
+    { name: "Nike", tag: "Sport & Street", logo: nikeLogo },
+    { name: "Levi's", tag: "Original Denim", logo: levisLogo },
+    { name: "Zara", tag: "European Runway", logo: zaraLogo },
+    { name: "Puma", tag: "Active Fitness", logo: pumaLogo },
+    { name: "H&M", tag: "Conscious Fashion", logo: hmLogo },
+    { name: "Samsung", tag: "Galaxy Innovation", logo: samsungLogo },
+    { name: "Apple", tag: "Pro Performance", logo: appleLogo },
+    { name: "Sony", tag: "Master Audio", logo: sonyLogo },
   ];
 
   // ========================================================
@@ -654,9 +662,13 @@ const Home = () => {
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 className="group flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-slate-50/70 hover:bg-blue-50 border border-slate-100 hover:border-blue-300 transition-all duration-300 hover:-translate-y-1"
               >
-                <span className="text-2xl sm:text-3xl mb-1 group-hover:scale-110 transition-transform">
-                  {brand.emoji}
-                </span>
+                <div className="h-10 sm:h-11 w-full flex items-center justify-center mb-1.5">
+                  <img
+                    src={brand.logo}
+                    alt={`${brand.name} logo`}
+                    className="h-8 sm:h-9 w-auto max-w-[88px] object-contain group-hover:scale-110 transition-transform"
+                  />
+                </div>
                 <span className="text-xs sm:text-sm font-black text-slate-800 group-hover:text-blue-600 transition-colors">
                   {brand.name}
                 </span>
