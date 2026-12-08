@@ -156,27 +156,27 @@ const Footer = () => {
 
   return (
     <>
-      <footer className="w-full bg-slate-950 text-slate-300 border-t border-slate-800">
+      <footer className="w-full bg-gradient-to-b from-sky-50 via-blue-50/40 to-sky-100/70 text-slate-700 border-t border-sky-200">
         {/* ── 1. Value Highlights Bar ── */}
-        <div className="border-b border-slate-800/80 bg-slate-900/60">
+        <div className="border-b border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-white to-blue-50/90">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 py-5 sm:py-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
               {[
-                { icon: "🚚", title: "Free Delivery", desc: "On orders above ₹499", bg: "bg-blue-500/15 text-blue-400" },
-                { icon: "🔄", title: "7-Day Returns", desc: "Easy hassle-free returns", bg: "bg-amber-500/15 text-amber-400" },
-                { icon: "🛡️", title: "100% Genuine", desc: "Forever Assured products", bg: "bg-emerald-500/15 text-emerald-400" },
-                { icon: "🔒", title: "Secure Payments", desc: "UPI, Cards & Net Banking", bg: "bg-sky-500/15 text-sky-400" },
+                { icon: "🚚", title: "Free Delivery", desc: "On orders above ₹499", bg: "bg-sky-100/80 text-sky-600 border border-sky-200" },
+                { icon: "🔄", title: "7-Day Returns", desc: "Easy hassle-free returns", bg: "bg-blue-100/80 text-blue-600 border border-blue-200" },
+                { icon: "🛡️", title: "100% Genuine", desc: "Forever Assured products", bg: "bg-emerald-50 text-emerald-600 border border-emerald-200/80" },
+                { icon: "🔒", title: "Secure Payments", desc: "UPI, Cards & Net Banking", bg: "bg-sky-100/80 text-sky-700 border border-sky-200" },
               ].map((item, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-blue-500/50 hover:bg-slate-800/80 transition-all duration-300"
+                  className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-white/90 border border-sky-100 hover:border-sky-300 hover:bg-sky-50/60 transition-all duration-300 shadow-xs shadow-sky-500/5"
                 >
                   <span className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${item.bg} flex items-center justify-center text-lg sm:text-xl shrink-0`}>
                     {item.icon}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-bold text-white tracking-tight truncate">{item.title}</p>
-                    <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">{item.desc}</p>
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight truncate">{item.title}</p>
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium truncate">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -190,28 +190,28 @@ const Footer = () => {
             {/* Column 1: Brand & Social Media */}
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-md">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-100 to-blue-100 border border-sky-200 p-1.5 flex items-center justify-center shadow-xs">
                   <img src={assets.logo} alt="Forever Logo" className="w-full h-full object-contain" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-white tracking-wider">FOREVER</h2>
-                  <p className="text-blue-400 text-xs font-bold tracking-wide">Modern Fashion &amp; Tech</p>
+                  <h2 className="text-xl font-black text-slate-900 tracking-wider">FOREVER</h2>
+                  <p className="text-sky-600 text-xs font-bold tracking-wide">Modern Fashion &amp; Tech</p>
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 India's premier destination for Men's, Women's &amp; Kids' fashion, flagship smartphones, electronics, and lifestyle collections.
               </p>
 
-              <div className="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-full px-3.5 py-1.5 text-xs">
-                <span className="text-amber-400 font-black">★ 4.8 / 5</span>
-                <span className="w-px h-3 bg-slate-700" />
-                <span className="text-slate-300 font-semibold">2.5M+ Happy Shoppers</span>
+              <div className="inline-flex items-center gap-2 bg-sky-100/70 border border-sky-200 rounded-full px-3.5 py-1.5 text-xs shadow-2xs">
+                <span className="text-amber-500 font-black">★ 4.8 / 5</span>
+                <span className="w-px h-3 bg-sky-300" />
+                <span className="text-sky-900 font-semibold">2.5M+ Happy Shoppers</span>
               </div>
 
               {/* Social Media Channels */}
               <div className="pt-2">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2.5">
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2.5">
                   Follow Us On Social Media
                 </p>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -223,7 +223,7 @@ const Footer = () => {
                       rel="noopener noreferrer"
                       aria-label={social.name}
                       title={social.name}
-                      className={`w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 flex items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${social.hoverClass}`}
+                      className={`w-9 h-9 rounded-xl bg-white border border-sky-200 text-sky-700 flex items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md shadow-2xs ${social.hoverClass}`}
                     >
                       {social.icon}
                     </a>
@@ -234,27 +234,110 @@ const Footer = () => {
 
             {/* Column 2: Fashion & Top Categories */}
             <div>
-              <h3 className="text-xs font-black text-white uppercase tracking-widest mb-4 pb-2 border-b border-slate-800 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-blue-500 rounded-full" />
+              <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 pb-2 border-b border-sky-200/80 flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-gradient-to-b from-sky-500 to-blue-600 rounded-full" />
                 Shop Categories
               </h3>
-              <ul className="space-y-2.5 text-xs sm:text-sm font-medium text-slate-400">
+              <ul className="space-y-2.5 text-xs sm:text-sm font-medium text-slate-600">
                 {[
-                  { to: "/collection?category=Men", icon: "👔", label: "Men's Fashion" },
-                  { to: "/collection?category=Women", icon: "👗", label: "Women's Fashion" },
-                  { to: "/collection?category=Kids", icon: "🧒", label: "Kids' Collection" },
-                  { to: "/collection?category=Mobiles", icon: "📱", label: "Mobiles & 5G Phones" },
-                  { to: "/collection?category=Electronics", icon: "💻", label: "Laptops & Electronics" },
-                  { to: "/collection?category=Appliances", icon: "📺", label: "Smart TVs & Appliances" },
-                  { to: "/collection?category=Furniture", icon: "🛋️", label: "Home Decor & Living" },
+                  {
+                    to: "/collection?category=Men",
+                    label: "Men's Fashion",
+                    iconBg: "bg-indigo-50 border-indigo-200/80",
+                    icon: (
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <path d="M8.5 3L5 6.5V10h3v10h8V10h3V6.5L15.5 3h-7z" fill="#3B82F6" opacity="0.2" />
+                        <path d="M8.5 3L5 6.5V10h3v10h8V10h3V6.5L15.5 3" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M9.5 3l2.5 3.5L14.5 3" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M12 6.5l-1.5 5 1.5 2 1.5-2-1.5-5z" fill="#2563EB" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    to: "/collection?category=Women",
+                    label: "Women's Fashion",
+                    iconBg: "bg-rose-50 border-rose-200/80",
+                    icon: (
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 3h6l-1 5 4 12H6l4-12-1-5z" fill="#F43F5E" opacity="0.2" />
+                        <path d="M9 3l1 5-4 12h12l-4-12 1-5" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M9 3c1 1.5 5 1.5 6 0" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" />
+                        <path d="M8.5 11.5h7" stroke="#FB7185" strokeWidth="1.8" strokeLinecap="round" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    to: "/collection?category=Kids",
+                    label: "Kids' Collection",
+                    iconBg: "bg-amber-50 border-amber-200/80",
+                    icon: (
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9" fill="#FBBF24" opacity="0.25" />
+                        <circle cx="12" cy="12" r="9" stroke="#D97706" strokeWidth="1.8" />
+                        <circle cx="9" cy="10" r="1.2" fill="#B45309" />
+                        <circle cx="15" cy="10" r="1.2" fill="#B45309" />
+                        <path d="M8.5 14.2c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    to: "/collection?category=Mobiles",
+                    label: "Mobiles & 5G Phones",
+                    iconBg: "bg-sky-50 border-sky-200/80",
+                    icon: (
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="#0EA5E9" opacity="0.2" stroke="#0284C7" strokeWidth="1.8" />
+                        <path d="M10.5 5.5h3" stroke="#0284C7" strokeWidth="1.6" strokeLinecap="round" />
+                        <circle cx="12" cy="18" r="1" fill="#0284C7" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    to: "/collection?category=Electronics",
+                    label: "Laptops & Electronics",
+                    iconBg: "bg-violet-50 border-violet-200/80",
+                    icon: (
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <rect x="4" y="4.5" width="16" height="11" rx="2" fill="#8B5CF6" opacity="0.2" stroke="#7C3AED" strokeWidth="1.8" />
+                        <path d="M2.5 18.5h19" stroke="#6D28D9" strokeWidth="2" strokeLinecap="round" />
+                        <path d="M9.5 15.5l-.5 3M14.5 15.5l.5 3" stroke="#7C3AED" strokeWidth="1.6" strokeLinecap="round" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    to: "/collection?category=Appliances",
+                    label: "Smart TVs & Appliances",
+                    iconBg: "bg-teal-50 border-teal-200/80",
+                    icon: (
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="18" height="12.5" rx="2" fill="#14B8A6" opacity="0.2" stroke="#0D9488" strokeWidth="1.8" />
+                        <path d="M8 20h8M12 16.5V20" stroke="#0F766E" strokeWidth="1.8" strokeLinecap="round" />
+                        <circle cx="17.5" cy="13.5" r="0.9" fill="#0D9488" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    to: "/collection?category=Furniture",
+                    label: "Home Decor & Living",
+                    iconBg: "bg-yellow-50 border-yellow-200/80",
+                    icon: (
+                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3" fill="#B45309" opacity="0.18" stroke="#92400E" strokeWidth="1.8" strokeLinecap="round" />
+                        <path d="M3.5 11.5A1.5 1.5 0 015 10h14a1.5 1.5 0 011.5 1.5V16a2 2 0 01-2 2h-13a2 2 0 01-2-2v-4.5z" fill="#D97706" opacity="0.28" stroke="#92400E" strokeWidth="1.8" />
+                        <path d="M6 18v2.5M18 18v2.5" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
+                      </svg>
+                    ),
+                  },
                 ].map((item, i) => (
                   <li key={i}>
                     <Link
                       to={item.to}
                       onClick={scrollToTop}
-                      className="hover:text-white hover:translate-x-1.5 inline-flex items-center gap-2 transition-all duration-200"
+                      className="hover:text-blue-600 hover:translate-x-1.5 inline-flex items-center gap-2.5 transition-all duration-200"
                     >
-                      <span>{item.icon}</span>
+                      <span className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs ${item.iconBg}`}>
+                        {item.icon}
+                      </span>
                       <span>{item.label}</span>
                     </Link>
                   </li>
@@ -264,11 +347,11 @@ const Footer = () => {
 
             {/* Column 3: Customer Service */}
             <div>
-              <h3 className="text-xs font-black text-white uppercase tracking-widest mb-4 pb-2 border-b border-slate-800 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-blue-500 rounded-full" />
+              <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 pb-2 border-b border-sky-200/80 flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-gradient-to-b from-sky-500 to-blue-600 rounded-full" />
                 Customer Service
               </h3>
-              <ul className="space-y-2.5 text-xs sm:text-sm font-medium text-slate-400">
+              <ul className="space-y-2.5 text-xs sm:text-sm font-medium text-slate-600">
                 {[
                   { to: "/", label: "Home Page" },
                   { to: "/collection", label: "All Collections" },
@@ -281,7 +364,7 @@ const Footer = () => {
                     <Link
                       to={item.to}
                       onClick={scrollToTop}
-                      className="hover:text-white hover:translate-x-1.5 inline-block transition-all duration-200"
+                      className="hover:text-blue-600 hover:translate-x-1.5 inline-block transition-all duration-200"
                     >
                       {item.label}
                     </Link>
@@ -291,7 +374,7 @@ const Footer = () => {
                   <button
                     type="button"
                     onClick={() => setPolicyModal("terms")}
-                    className="hover:text-white hover:translate-x-1.5 inline-block text-left transition-all duration-200 cursor-pointer"
+                    className="hover:text-blue-600 hover:translate-x-1.5 inline-block text-left transition-all duration-200 cursor-pointer"
                   >
                     Returns &amp; Refund Policy
                   </button>
@@ -301,21 +384,21 @@ const Footer = () => {
 
             {/* Column 4: Contact Info & CTA */}
             <div className="space-y-3.5">
-              <h3 className="text-xs font-black text-white uppercase tracking-widest mb-4 pb-2 border-b border-slate-800 flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-blue-500 rounded-full" />
+              <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 pb-2 border-b border-sky-200/80 flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-gradient-to-b from-sky-500 to-blue-600 rounded-full" />
                 Get in Touch
               </h3>
 
               <a
                 href="mailto:forever@gmail.com"
-                className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500/60 hover:bg-slate-800/80 transition-all group"
+                className="flex items-center gap-3 p-3 rounded-xl bg-white/90 border border-sky-200/80 hover:border-sky-400 hover:bg-sky-50/60 transition-all group shadow-xs shadow-sky-500/5"
               >
-                <div className="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <div className="w-9 h-9 rounded-lg bg-sky-100/80 text-sky-600 border border-sky-200 flex items-center justify-center shrink-0 group-hover:bg-sky-600 group-hover:text-white transition-colors">
                   ✉️
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase font-bold text-slate-500">Email Support</p>
-                  <p className="text-xs sm:text-sm font-bold text-slate-200 truncate group-hover:text-blue-400 transition-colors">
+                  <p className="text-[10px] uppercase font-bold text-slate-400">Email Support</p>
+                  <p className="text-xs sm:text-sm font-bold text-slate-800 truncate group-hover:text-sky-700 transition-colors">
                     forever@gmail.com
                   </p>
                 </div>
@@ -323,26 +406,26 @@ const Footer = () => {
 
               <a
                 href="tel:+919574488501"
-                className="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500/60 hover:bg-slate-800/80 transition-all group"
+                className="flex items-center gap-3 p-3 rounded-xl bg-white/90 border border-sky-200/80 hover:border-sky-400 hover:bg-sky-50/60 transition-all group shadow-xs shadow-sky-500/5"
               >
-                <div className="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <div className="w-9 h-9 rounded-lg bg-sky-100/80 text-sky-600 border border-sky-200 flex items-center justify-center shrink-0 group-hover:bg-sky-600 group-hover:text-white transition-colors">
                   📱
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-500">Toll-Free Phone</p>
-                  <p className="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-blue-400 transition-colors">
+                  <p className="text-[10px] uppercase font-bold text-slate-400">Toll-Free Phone</p>
+                  <p className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-sky-700 transition-colors">
                     +91 95744 88501
                   </p>
                 </div>
               </a>
 
-              <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
-                <div className="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-white/90 border border-sky-200/80 shadow-xs shadow-sky-500/5">
+                <div className="w-9 h-9 rounded-lg bg-sky-100/80 text-sky-600 border border-sky-200 flex items-center justify-center shrink-0 mt-0.5">
                   📍
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-500">Head Office</p>
-                  <p className="text-xs font-medium text-slate-300 leading-snug">
+                  <p className="text-[10px] uppercase font-bold text-slate-400">Head Office</p>
+                  <p className="text-xs font-medium text-slate-600 leading-snug">
                     40-A, Uma Colony, Waghodia Road, Vadodara, Gujarat – 390019
                   </p>
                 </div>
@@ -351,7 +434,7 @@ const Footer = () => {
               <Link
                 to="/collection"
                 onClick={scrollToTop}
-                className="group inline-flex items-center justify-center gap-2 w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl shadow-lg shadow-blue-600/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
+                className="group inline-flex items-center justify-center gap-2 w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl shadow-md shadow-sky-500/25 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
               >
                 <span>Explore All Collections</span>
                 <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
@@ -361,39 +444,39 @@ const Footer = () => {
         </div>
 
         {/* ── 3. Payment Methods Bar ── */}
-        <div className="border-t border-slate-800/80 bg-slate-900/50 py-5">
+        <div className="border-t border-sky-200/80 bg-gradient-to-r from-sky-100/60 via-blue-50/60 to-sky-100/60 py-5">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <p className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                <p className="text-xs font-bold text-sky-900 uppercase tracking-wider">
                   100% Secure &amp; Verified Payment Gateways
                 </p>
               </div>
 
               <div className="flex items-center gap-2.5 flex-wrap justify-center">
-                <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-xs">
+                <div className="flex items-center gap-1.5 bg-white border border-sky-200/80 rounded-lg px-3 py-1.5 shadow-2xs">
                   <span className="w-4 h-4 rounded bg-emerald-700 text-white flex items-center justify-center text-[9px] font-black">▲</span>
                   <span className="text-xs font-bold text-slate-800">UPI</span>
                 </div>
-                <div className="flex items-center bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-xs">
+                <div className="flex items-center bg-white border border-sky-200/80 rounded-lg px-3 py-1.5 shadow-2xs">
                   <span className="text-xs font-black italic text-[#1A1F71]">VISA</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-xs">
+                <div className="flex items-center gap-1.5 bg-white border border-sky-200/80 rounded-lg px-3 py-1.5 shadow-2xs">
                   <div className="flex -space-x-1.5">
                     <span className="w-3.5 h-3.5 rounded-full bg-red-500 inline-block" />
                     <span className="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block opacity-90" />
                   </div>
                   <span className="text-xs font-bold text-slate-800">Mastercard</span>
                 </div>
-                <div className="flex items-center bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-xs">
+                <div className="flex items-center bg-white border border-sky-200/80 rounded-lg px-3 py-1.5 shadow-2xs">
                   <span className="text-xs font-black text-[#1E3264]">Ru<span className="text-[#F37021]">Pay</span></span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-xs">
+                <div className="flex items-center gap-1.5 bg-white border border-sky-200/80 rounded-lg px-3 py-1.5 shadow-2xs">
                   <span className="text-xs">🏦</span>
                   <span className="text-xs font-bold text-slate-800">NetBanking</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-3 py-1.5 shadow-xs">
+                <div className="flex items-center gap-1.5 bg-white border border-sky-200/80 rounded-lg px-3 py-1.5 shadow-2xs">
                   <span className="text-xs">💵</span>
                   <span className="text-xs font-bold text-emerald-700">Cash on Delivery</span>
                 </div>
@@ -403,35 +486,35 @@ const Footer = () => {
         </div>
 
         {/* ── 4. Bottom Copyright & Policy Links ── */}
-        <div className="border-t border-slate-800 bg-slate-950 py-4">
+        <div className="border-t border-sky-200 bg-sky-100/70 py-4">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-600">
               <p className="text-center sm:text-left">
-                © {currentYear} <strong className="text-white font-black">FOREVER</strong>. All rights reserved. Crafted for modern shopping.
+                © {currentYear} <strong className="text-slate-900 font-black">FOREVER</strong>. All rights reserved. Crafted for modern shopping.
               </p>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center gap-3 text-xs font-semibold text-slate-400">
+                <div className="flex items-center gap-3 text-xs font-semibold text-slate-600">
                   <button
                     type="button"
                     onClick={() => setPolicyModal("privacy")}
-                    className="hover:text-blue-400 hover:underline cursor-pointer transition-colors"
+                    className="hover:text-sky-700 hover:underline cursor-pointer transition-colors"
                   >
                     Privacy Policy
                   </button>
-                  <span className="text-slate-700">•</span>
+                  <span className="text-sky-300">•</span>
                   <button
                     type="button"
                     onClick={() => setPolicyModal("terms")}
-                    className="hover:text-blue-400 hover:underline cursor-pointer transition-colors"
+                    className="hover:text-sky-700 hover:underline cursor-pointer transition-colors"
                   >
                     Terms of Use
                   </button>
-                  <span className="text-slate-700">•</span>
+                  <span className="text-sky-300">•</span>
                   <button
                     type="button"
                     onClick={() => setPolicyModal("security")}
-                    className="hover:text-blue-400 hover:underline cursor-pointer transition-colors"
+                    className="hover:text-sky-700 hover:underline cursor-pointer transition-colors"
                   >
                     Security
                   </button>
@@ -442,7 +525,7 @@ const Footer = () => {
                   onClick={scrollToTop}
                   aria-label="Scroll to top"
                   title="Scroll to top"
-                  className="bg-slate-900 hover:bg-blue-600 border border-slate-700 hover:border-blue-500 text-blue-400 hover:text-white p-2 rounded-full hover:scale-110 active:scale-95 transition-all duration-300 shadow-xs cursor-pointer"
+                  className="bg-white hover:bg-sky-600 border border-sky-300 hover:border-sky-600 text-sky-600 hover:text-white p-2 rounded-full hover:scale-110 active:scale-95 transition-all duration-300 shadow-2xs cursor-pointer"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />

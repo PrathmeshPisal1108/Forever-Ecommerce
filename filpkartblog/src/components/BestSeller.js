@@ -11,14 +11,104 @@ const BestSeller = () => {
   const [isFiltering, setIsFiltering] = useState(false);
 
   const filterTabs = [
-    { label: "All Best Deals", value: "All" },
-    { label: "👔 Men", value: "Men" },
-    { label: "👗 Women", value: "Women" },
-    { label: "🧒 Kids", value: "Kids" },
-    { label: "📱 Mobiles", value: "Mobiles" },
-    { label: "💻 Electronics", value: "Electronics" },
-    { label: "📺 Appliances", value: "Appliances" },
-    { label: "🛋️ Furniture", value: "Furniture" },
+    {
+      label: "All Best Deals",
+      value: "All",
+      iconBg: "bg-blue-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5l2.85 5.78 6.38.93-4.61 4.5 1.09 6.35L12 17.06l-5.71 3 1.09-6.35-4.61-4.5 6.38-.93L12 2.5z" fill="#3B82F6" opacity="0.25" stroke="#1D4ED8" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
+      label: "Men",
+      value: "Men",
+      iconBg: "bg-indigo-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M8.5 3L5 6.5V10h3v10h8V10h3V6.5L15.5 3h-7z" fill="#3B82F6" opacity="0.2" />
+          <path d="M8.5 3L5 6.5V10h3v10h8V10h3V6.5L15.5 3" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9.5 3l2.5 3.5L14.5 3" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M12 6.5l-1.5 5 1.5 2 1.5-2-1.5-5z" fill="#2563EB" />
+        </svg>
+      ),
+    },
+    {
+      label: "Women",
+      value: "Women",
+      iconBg: "bg-rose-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M9 3h6l-1 5 4 12H6l4-12-1-5z" fill="#F43F5E" opacity="0.2" />
+          <path d="M9 3l1 5-4 12h12l-4-12 1-5" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 3c1 1.5 5 1.5 6 0" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M8.5 11.5h7" stroke="#FB7185" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      label: "Kids",
+      value: "Kids",
+      iconBg: "bg-amber-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" fill="#FBBF24" opacity="0.25" />
+          <circle cx="12" cy="12" r="9" stroke="#D97706" strokeWidth="1.8" />
+          <circle cx="9" cy="10" r="1.2" fill="#B45309" />
+          <circle cx="15" cy="10" r="1.2" fill="#B45309" />
+          <path d="M8.5 14.2c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      label: "Mobiles",
+      value: "Mobiles",
+      iconBg: "bg-sky-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="#0EA5E9" opacity="0.2" stroke="#0284C7" strokeWidth="1.8" />
+          <path d="M10.5 5.5h3" stroke="#0284C7" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="12" cy="18" r="1" fill="#0284C7" />
+        </svg>
+      ),
+    },
+    {
+      label: "Electronics",
+      value: "Electronics",
+      iconBg: "bg-violet-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4.5" width="16" height="11" rx="2" fill="#8B5CF6" opacity="0.2" stroke="#7C3AED" strokeWidth="1.8" />
+          <path d="M2.5 18.5h19" stroke="#6D28D9" strokeWidth="2" strokeLinecap="round" />
+          <path d="M9.5 15.5l-.5 3M14.5 15.5l.5 3" stroke="#7C3AED" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      label: "Appliances",
+      value: "Appliances",
+      iconBg: "bg-teal-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="12.5" rx="2" fill="#14B8A6" opacity="0.2" stroke="#0D9488" strokeWidth="1.8" />
+          <path d="M8 20h8M12 16.5V20" stroke="#0F766E" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="17.5" cy="13.5" r="0.9" fill="#0D9488" />
+        </svg>
+      ),
+    },
+    {
+      label: "Furniture",
+      value: "Furniture",
+      iconBg: "bg-yellow-50",
+      icon: (
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3" fill="#B45309" opacity="0.18" stroke="#92400E" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M3.5 11.5A1.5 1.5 0 015 10h14a1.5 1.5 0 011.5 1.5V16a2 2 0 01-2 2h-13a2 2 0 01-2-2v-4.5z" fill="#D97706" opacity="0.28" stroke="#92400E" strokeWidth="1.8" />
+          <path d="M6 18v2.5M18 18v2.5" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      ),
+    },
   ];
 
   const handleTabChange = (val) => {
@@ -94,20 +184,30 @@ const BestSeller = () => {
 
         {/* Category Pills */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x pb-1 sm:pb-0 w-full sm:w-auto sm:flex-wrap">
-          {filterTabs.map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => handleTabChange(tab.value)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-300 shrink-0 cursor-pointer hover:-translate-y-0.5 active:scale-95 ${
-                activeCategory === tab.value
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
-                  : "bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 hover:border-blue-300"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {filterTabs.map((tab) => {
+            const isActive = activeCategory === tab.value;
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => handleTabChange(tab.value)}
+                className={`inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-300 shrink-0 cursor-pointer hover:-translate-y-0.5 active:scale-95 ${
+                  isActive
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+                    : "bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 hover:border-blue-300"
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
+                    isActive ? "bg-white/95 shadow-2xs" : tab.iconBg
+                  }`}
+                >
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

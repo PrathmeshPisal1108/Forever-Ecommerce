@@ -15,99 +15,137 @@ const LatestCollection = () => {
     {
       label: "All Deals",
       value: "All",
+      iconBg: "bg-blue-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8" height="8" rx="2" fill="#2563EB" />
+          <rect x="13" y="3" width="8" height="8" rx="2" fill="#60A5FA" />
+          <rect x="3" y="13" width="8" height="8" rx="2" fill="#60A5FA" />
+          <rect x="13" y="13" width="8" height="8" rx="2" fill="#1D4ED8" />
         </svg>
       ),
     },
     {
       label: "Men",
       value: "Men",
+      iconBg: "bg-indigo-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M8.5 3L5 6.5V10h3v10h8V10h3V6.5L15.5 3h-7z" fill="#3B82F6" opacity="0.2" />
+          <path d="M8.5 3L5 6.5V10h3v10h8V10h3V6.5L15.5 3" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9.5 3l2.5 3.5L14.5 3" stroke="#1D4ED8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M12 6.5l-1.5 5 1.5 2 1.5-2-1.5-5z" fill="#2563EB" />
         </svg>
       ),
     },
     {
       label: "Women",
       value: "Women",
+      iconBg: "bg-rose-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M9 3h6l-1 5 4 12H6l4-12-1-5z" fill="#F43F5E" opacity="0.2" />
+          <path d="M9 3l1 5-4 12h12l-4-12 1-5" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 3c1 1.5 5 1.5 6 0" stroke="#E11D48" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M8.5 11.5h7" stroke="#FB7185" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       ),
     },
     {
       label: "Kids",
       value: "Kids",
+      iconBg: "bg-amber-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" fill="#FBBF24" opacity="0.25" />
+          <circle cx="12" cy="12" r="9" stroke="#D97706" strokeWidth="1.8" />
+          <circle cx="9" cy="10" r="1.2" fill="#B45309" />
+          <circle cx="15" cy="10" r="1.2" fill="#B45309" />
+          <path d="M8.5 14.2c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       ),
     },
     {
       label: "Mobiles",
       value: "Mobiles",
+      iconBg: "bg-sky-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="#0EA5E9" opacity="0.2" stroke="#0284C7" strokeWidth="1.8" />
+          <path d="M10.5 5.5h3" stroke="#0284C7" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="12" cy="18" r="1" fill="#0284C7" />
         </svg>
       ),
     },
     {
       label: "Electronics",
       value: "Electronics",
+      iconBg: "bg-violet-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4.5" width="16" height="11" rx="2" fill="#8B5CF6" opacity="0.2" stroke="#7C3AED" strokeWidth="1.8" />
+          <path d="M2.5 18.5h19" stroke="#6D28D9" strokeWidth="2" strokeLinecap="round" />
+          <path d="M9.5 15.5l-.5 3M14.5 15.5l.5 3" stroke="#7C3AED" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       ),
     },
     {
       label: "Appliances",
       value: "Appliances",
+      iconBg: "bg-teal-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M7 4h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2zM9 20h6M12 18v2" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="12.5" rx="2" fill="#14B8A6" opacity="0.2" stroke="#0D9488" strokeWidth="1.8" />
+          <path d="M8 20h8M12 16.5V20" stroke="#0F766E" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="17.5" cy="13.5" r="0.9" fill="#0D9488" />
         </svg>
       ),
     },
     {
       label: "Sports",
       value: "Sports",
+      iconBg: "bg-emerald-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" fill="#10B981" opacity="0.2" stroke="#059669" strokeWidth="1.8" />
+          <path d="M12 7.5l3.2 2.3-1.2 3.7h-4l-1.2-3.7L12 7.5z" fill="#059669" />
+          <path d="M12 3v4.5M20.5 9.5l-5.3.3M17.3 19.3L14 13.5M6.7 19.3l3.3-5.8M3.5 9.5l5.3.3" stroke="#059669" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       ),
     },
     {
       label: "Toys",
       value: "Toys",
+      iconBg: "bg-orange-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" fill="#F97316" opacity="0.2" />
+          <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z" fill="#FB923C" opacity="0.45" />
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12v9M12 12l8-4.5M12 12L4 7.5" stroke="#EA580C" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
     {
       label: "Furniture",
       value: "Furniture",
+      iconBg: "bg-yellow-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4 11V7a2 2 0 012-2h12a2 2 0 012 2v4M3 11h18v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5zM6 18v2M18 18v2" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M5 10V7a2 2 0 012-2h10a2 2 0 012 2v3" fill="#B45309" opacity="0.18" stroke="#92400E" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M3.5 11.5A1.5 1.5 0 015 10h14a1.5 1.5 0 011.5 1.5V16a2 2 0 01-2 2h-13a2 2 0 01-2-2v-4.5z" fill="#D97706" opacity="0.28" stroke="#92400E" strokeWidth="1.8" />
+          <path d="M6 18v2.5M18 18v2.5" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       ),
     },
     {
       label: "Beauty",
       value: "Beauty",
+      iconBg: "bg-fuchsia-50",
       icon: (
-        <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5l1.9 5.3L19.2 9.7l-5.3 1.9L12 16.9l-1.9-5.3-5.3-1.9 5.3-1.9L12 2.5z" fill="#EC4899" opacity="0.25" stroke="#DB2777" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="#F43F5E" />
+          <path d="M5.5 15.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6z" fill="#A855F7" />
         </svg>
       ),
     },
@@ -159,21 +197,30 @@ const LatestCollection = () => {
 
         {/* Product Type Filter Pills */}
         <div className="flex items-center gap-2 mt-4 sm:mt-6 overflow-x-auto no-scrollbar touch-pan-x pb-2 sm:pb-0 sm:flex-wrap sm:justify-center">
-          {productTypes.map((type) => (
-            <button
-              key={type.value}
-              type="button"
-              onClick={() => handleCategoryChange(type.value)}
-              className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer shrink-0 hover:-translate-y-0.5 active:scale-95 ${
-                selectedType === type.value
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
-                  : "bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 hover:border-blue-300"
-              }`}
-            >
-              {type.icon}
-              <span>{type.label}</span>
-            </button>
-          ))}
+          {productTypes.map((type) => {
+            const isSelected = selectedType === type.value;
+            return (
+              <button
+                key={type.value}
+                type="button"
+                onClick={() => handleCategoryChange(type.value)}
+                className={`inline-flex items-center gap-2 pl-2 pr-3.5 sm:pr-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer shrink-0 hover:-translate-y-0.5 active:scale-95 ${
+                  isSelected
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/25"
+                    : "bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-600 border border-slate-200 hover:border-blue-300"
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors ${
+                    isSelected ? "bg-white/95 shadow-2xs" : type.iconBg
+                  }`}
+                >
+                  {type.icon}
+                </span>
+                <span>{type.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
