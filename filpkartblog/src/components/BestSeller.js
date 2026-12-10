@@ -230,6 +230,8 @@ const BestSeller = () => {
               category={item.category}
               subCategory={item.subCategory}
               bestseller={item.bestseller}
+              sizes={item.sizes}
+              inStock={item.inStock !== false}
               flipkartAssured={item.flipkartAssured ?? true}
             />
           ))}

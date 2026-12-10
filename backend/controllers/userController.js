@@ -223,16 +223,13 @@ const adminLogin = async (req, res) => {
       });
     }
 
-    // Create admin JWT
+    // Create unlimited admin JWT (no expiration)
     const token = jwt.sign(
       {
         email: ADMIN_EMAIL,
         role: "admin",
       },
-      JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
+      JWT_SECRET
     );
 
     return res.status(200).json({

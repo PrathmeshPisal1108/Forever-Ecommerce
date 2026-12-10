@@ -33,8 +33,8 @@ const adminAuth = async (req, res, next) => {
       authToken = authToken.replace(/^["']|["']$/g, "").trim();
     }
 
-    // 3. Verify JWT token
-    const decoded = jwt.verify(authToken, JWT_SECRET);
+    // 3. Verify JWT token (ignoreExpiration so admin tokens never expire)
+    const decoded = jwt.verify(authToken, JWT_SECRET, { ignoreExpiration: true });
 
     // 4. Validate admin credentials (supports object payload, role, email, string tokens)
     const adminEmailNormalized = ADMIN_EMAIL.toLowerCase().trim();
