@@ -292,34 +292,45 @@ const ShopContextProvider = (props) => {
     fetchStockOverrides();
   }, [fetchStockOverrides]);
 
-  // Refresh product catalog when window regains focus or admin updates a product
+  // Refresh product catalog & stock overrides when window regains focus,
+  // admin updates a product, or periodically in the background (cross-origin sync)
   useEffect(() => {
     const handleRefresh = () => {
       getProductsData();
+      fetchStockOverrides();
     };
     const handleStorage = (e) => {
       if (e.key === "forever_product_updated") {
         getProductsData();
+        fetchStockOverrides();
       }
     };
 
     window.addEventListener("focus", handleRefresh);
     window.addEventListener("storage", handleStorage);
 
+    const pollInterval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        getProductsData();
+        fetchStockOverrides();
+      }
+    }, 10000);
+
     let bc;
     try {
       bc = new BroadcastChannel("forever_product_channel");
-      bc.onmessage = () => getProductsData();
+      bc.onmessage = () => handleRefresh();
     } catch {}
 
     return () => {
       window.removeEventListener("focus", handleRefresh);
       window.removeEventListener("storage", handleStorage);
+      clearInterval(pollInterval);
       try {
         bc && bc.close();
       } catch {}
     };
-  }, [getProductsData]);
+  }, [getProductsData, fetchStockOverrides]);
 
   // Save cart to LocalStorage whenever cartItems updates
   useEffect(() => {
