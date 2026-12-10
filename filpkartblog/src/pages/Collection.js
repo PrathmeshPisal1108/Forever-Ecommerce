@@ -516,8 +516,8 @@ const Collection = () => {
           if (selectedCat === "toys") {
             return productCategory === "toys" || productSubCategory.includes("toys");
           }
-          if (selectedCat === "furniture") {
-            return productCategory === "furniture" || productSubCategory.includes("furniture");
+          if (selectedCat === "furniture" || selectedCat === "home") {
+            return productCategory === "furniture" || productCategory === "home" || productSubCategory.includes("furniture");
           }
           if (selectedCat === "fashion") {
             return productCategory === "fashion" || ["men", "women", "kids"].includes(productCategory);

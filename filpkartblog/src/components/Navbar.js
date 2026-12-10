@@ -131,7 +131,7 @@ const categoryStrip = [
     ),
   },
   {
-    id: "home", name: "Home", query: "Home",
+    id: "home", name: "Home", query: "Furniture",
     renderIcon: () => (
       <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
         <path d="M7 11.5l2-7h6l2 7H7z" stroke="#1f2937" strokeWidth="1.8" fill="#ffd814" />
