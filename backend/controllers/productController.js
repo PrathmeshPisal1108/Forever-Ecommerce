@@ -751,6 +751,7 @@ const addProduct = async (req, res) => {
       price,
       category,
       subCategory,
+      brand,
       sizes,
       bestseller,
       inStock,
@@ -856,6 +857,7 @@ const addProduct = async (req, res) => {
       description: description.trim(),
       category: category.trim(),
       subCategory: finalSubCategory,
+      brand: brand ? String(brand).trim() : "",
       price: numericPrice,
       sizes: parsedSizes,
       bestseller:
@@ -1189,6 +1191,7 @@ const updateProduct = async (req, res) => {
       price,
       category,
       subCategory,
+      brand,
       sizes,
       bestseller,
       inStock,
@@ -1211,6 +1214,7 @@ const updateProduct = async (req, res) => {
     }
     if (category !== undefined) updateFields.category = String(category).trim();
     if (subCategory !== undefined) updateFields.subCategory = String(subCategory).trim();
+    if (brand !== undefined) updateFields.brand = String(brand).trim();
     if (sizes !== undefined) updateFields.sizes = parseSizes(sizes);
     if (bestseller !== undefined) {
       updateFields.bestseller = bestseller === true || bestseller === "true";

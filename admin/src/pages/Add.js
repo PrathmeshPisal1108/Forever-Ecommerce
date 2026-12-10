@@ -7,6 +7,18 @@ import { toast } from "react-toastify";
 const MAX_IMAGE_SIZE_MB = 10;
 const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 
+export const BRAND_OPTIONS = [
+  "Nike",
+  "Levi's",
+  "Zara",
+  "Puma",
+  "H&M",
+  "Samsung",
+  "Apple",
+  "Sony",
+  "Forever Studio",
+];
+
 export const CATEGORY_CATALOG = {
   Mobiles: {
     label: "📱 Mobiles & 5G",
@@ -293,6 +305,7 @@ const Add = ({ token }) => {
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("Men");
   const [subCategory, setSubCategory] = useState("Topwear");
+  const [brand, setBrand] = useState("");
   const [customSubCategory, setCustomSubCategory] = useState("");
   const [isCustomSubCategory, setIsCustomSubCategory] = useState(false);
   const [bestseller, setBestseller] = useState(false);
@@ -517,6 +530,7 @@ const Add = ({ token }) => {
       formData.append("price", String(productPrice));
       formData.append("category", category);
       formData.append("subCategory", finalSubCategory);
+      formData.append("brand", brand.trim());
       formData.append("bestseller", String(bestseller));
       formData.append("inStock", String(inStock));
       formData.append("sizes", JSON.stringify(finalSizes));
@@ -891,6 +905,38 @@ const Add = ({ token }) => {
                   Clear All
                 </button>
               )}
+            </div>
+          </div>
+
+          {/* Brand (Official Partners / Custom) */}
+          <div className="bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80 space-y-2.5">
+            <label className="block text-xs font-black uppercase tracking-wider text-slate-700">
+              Brand (Official Partner / Custom)
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select
+                value={BRAND_OPTIONS.includes(brand) ? brand : brand ? "__custom__" : ""}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val !== "__custom__") setBrand(val);
+                }}
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white outline-none focus:border-[#2874f0] cursor-pointer"
+              >
+                <option value="">No Brand / Generic</option>
+                {BRAND_OPTIONS.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+                <option value="__custom__">Custom Brand...</option>
+              </select>
+              <input
+                type="text"
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                placeholder="Or type brand name (e.g. Nike, Zara)"
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white outline-none focus:border-[#2874f0]"
+              />
             </div>
           </div>
 

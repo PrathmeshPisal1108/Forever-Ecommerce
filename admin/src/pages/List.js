@@ -3,7 +3,7 @@ import axios from "axios";
 import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
 import { assets, products as assetProducts } from "../assets/assets";
-import { CATEGORY_CATALOG, getSizesForCategoryAndSub } from "./Add";
+import { CATEGORY_CATALOG, BRAND_OPTIONS, getSizesForCategoryAndSub } from "./Add";
 
 const resolveLiveBaseUrl = (url) => {
   if (typeof window !== "undefined") {
@@ -104,6 +104,7 @@ const List = ({ token }) => {
       price: item.price !== undefined && item.price !== null ? item.price : "",
       category: item.category || "Men",
       subCategory: item.subCategory || "Topwear",
+      brand: item.brand || "",
       description: item.description || "",
       sizes: initialSizes,
       bestseller: Boolean(item.bestseller),
@@ -227,6 +228,7 @@ const List = ({ token }) => {
       formData.append("price", Number(editingProduct.price) || 0);
       formData.append("category", editingProduct.category);
       formData.append("subCategory", editingProduct.subCategory);
+      formData.append("brand", editingProduct.brand || "");
       formData.append("description", editingProduct.description);
       formData.append("sizes", JSON.stringify(editingProduct.sizes || []));
       formData.append("bestseller", String(editingProduct.bestseller));
@@ -1314,6 +1316,43 @@ const List = ({ token }) => {
                     value={editingProduct.subCategory}
                     onChange={(e) => setEditingProduct((p) => ({ ...p, subCategory: e.target.value }))}
                     placeholder="Sub-category"
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-600 mb-1">Brand</label>
+                <div className="flex gap-2">
+                  <select
+                    value={
+                      BRAND_OPTIONS.includes(editingProduct.brand)
+                        ? editingProduct.brand
+                        : editingProduct.brand
+                        ? "__custom__"
+                        : ""
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val !== "__custom__") {
+                        setEditingProduct((p) => ({ ...p, brand: val }));
+                      }
+                    }}
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0] bg-white cursor-pointer"
+                  >
+                    <option value="">No Brand / Generic</option>
+                    {BRAND_OPTIONS.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                    <option value="__custom__">Custom Brand...</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={editingProduct.brand || ""}
+                    onChange={(e) => setEditingProduct((p) => ({ ...p, brand: e.target.value }))}
+                    placeholder="Brand name"
                     className="flex-1 px-3 py-2 rounded-xl border border-slate-200 font-semibold outline-none focus:border-[#2874f0]"
                   />
                 </div>

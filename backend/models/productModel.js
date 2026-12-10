@@ -39,6 +39,12 @@ const productSchema = new mongoose.Schema(
       default: "General",
     },
 
+    brand: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     sizes: {
       type: [String],
       required: [true, "Product sizes are required"],

@@ -420,6 +420,7 @@ const Collection = () => {
         const desc = typeof product?.description === "string" ? product.description.toLowerCase() : "";
         const cat = typeof product?.category === "string" ? product.category.toLowerCase() : "";
         const subCat = typeof product?.subCategory === "string" ? product.subCategory.toLowerCase() : "";
+        const brand = typeof product?.brand === "string" ? product.brand.toLowerCase() : "";
 
         // Keyword matches for Mobiles & Smartphones
         if (
@@ -483,7 +484,8 @@ const Collection = () => {
           name.includes(searchValue) ||
           desc.includes(searchValue) ||
           cat.includes(searchValue) ||
-          subCat.includes(searchValue)
+          subCat.includes(searchValue) ||
+          brand.includes(searchValue)
         );
       });
     }
