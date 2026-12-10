@@ -74,6 +74,10 @@ export const CATEGORY_CATALOG = {
       "Topwear",
       "Bottomwear",
       "Winterwear",
+      "Casual Shirts",
+      "Jeans",
+      "T-Shirts",
+      "Jackets",
       "Footwear",
       "Innerwear",
     ],
@@ -85,7 +89,11 @@ export const CATEGORY_CATALOG = {
       "Topwear",
       "Bottomwear",
       "Winterwear",
+      "Dresses",
+      "Tops & Tees",
       "Ethnic Wear",
+      "Handbags",
+      "Heels",
       "Footwear",
     ],
     defaultSizes: ["S", "M", "L", "XL", "XXL"],
@@ -96,7 +104,11 @@ export const CATEGORY_CATALOG = {
       "Topwear",
       "Bottomwear",
       "Winterwear",
+      "Boys Clothing",
+      "Girls Dresses",
+      "Baby Care",
       "Toys & Games",
+      "Shoes",
       "Footwear",
     ],
     defaultSizes: ["S", "M", "L", "XL", "XXL"],
@@ -211,6 +223,43 @@ export const CATEGORY_CATALOG = {
     ],
     defaultSizes: ["250g", "500g", "1 kg", "2 kg", "5 kg", "Pack of 1"],
   },
+};
+
+export const SUBCATEGORY_SIZES = {
+  "Casual Shirts": ["S", "M", "L", "XL", "XXL"],
+  "T-Shirts": ["S", "M", "L", "XL", "XXL"],
+  Jackets: ["S", "M", "L", "XL", "XXL"],
+  Topwear: ["S", "M", "L", "XL", "XXL"],
+  Winterwear: ["S", "M", "L", "XL", "XXL"],
+  Jeans: ["28", "30", "32", "34", "36", "38"],
+  Bottomwear: ["28", "30", "32", "34", "36", "38"],
+  Footwear: ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+  Shoes: ["UK 10C", "UK 11C", "UK 12C", "UK 13C", "UK 1", "UK 2"],
+  Dresses: ["XS", "S", "M", "L", "XL"],
+  "Tops & Tees": ["XS", "S", "M", "L", "XL"],
+  "Ethnic Wear": ["S", "M", "L", "XL", "XXL"],
+  Handbags: ["Standard", "Small", "Medium", "Large"],
+  Heels: ["UK 4", "UK 5", "UK 6", "UK 7", "UK 8"],
+  "Boys Clothing": ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-12Y"],
+  "Girls Dresses": ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-12Y"],
+  "Baby Care": ["0-3M", "3-6M", "6-12M", "12-18M"],
+  "Toys & Games": ["Standard", "Pack of 1", "Pack of 2"],
+};
+
+export const getSizesForCategoryAndSub = (category, subCategory) => {
+  if (subCategory && SUBCATEGORY_SIZES[subCategory]) {
+    return SUBCATEGORY_SIZES[subCategory];
+  }
+  return (
+    CATEGORY_CATALOG[category]?.defaultSizes || [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL",
+      "Standard",
+    ]
+  );
 };
 
 const Add = ({ token }) => {
@@ -851,7 +900,7 @@ const Add = ({ token }) => {
               Preset Options for {category}:
             </p>
             <div className="flex gap-2 flex-wrap">
-              {currentCategoryConfig.defaultSizes.map((sizeOption) => {
+              {getSizesForCategoryAndSub(category, subCategory).map((sizeOption) => {
                 const isSelected = sizes.includes(sizeOption);
                 return (
                   <button

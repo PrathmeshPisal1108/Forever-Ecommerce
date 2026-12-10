@@ -3,7 +3,7 @@ import axios from "axios";
 import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
 import { assets, products as assetProducts } from "../assets/assets";
-import { CATEGORY_CATALOG } from "./Add";
+import { CATEGORY_CATALOG, getSizesForCategoryAndSub } from "./Add";
 
 const resolveLiveBaseUrl = (url) => {
   if (typeof window !== "undefined") {
@@ -1339,14 +1339,10 @@ const List = ({ token }) => {
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {Array.from(
                     new Set([
-                      ...(CATEGORY_CATALOG[editingProduct.category]?.defaultSizes || [
-                        "S",
-                        "M",
-                        "L",
-                        "XL",
-                        "XXL",
-                        "Standard",
-                      ]),
+                      ...(getSizesForCategoryAndSub(
+                        editingProduct.category,
+                        editingProduct.subCategory
+                      )),
                       ...(editingProduct.sizes || []),
                     ])
                   ).map((sz) => {

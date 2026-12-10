@@ -1,10 +1,16 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { backendUrl } from "../App";
+import { backendUrl, currency } from "../App";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import { products as assetProducts } from "../assets/assets";
+import { CATEGORY_CATALOG } from "./Add";
 
 const Categories = ({ token }) => {
+  const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
+  const [selectedCategoryName, setSelectedCategoryName] = useState("Men");
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -15,18 +21,88 @@ const Categories = ({ token }) => {
   const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`${backendUrl}/api/admin/categories`, {
-        headers: { token, Authorization: `Bearer ${token}` },
+      const [catRes, prodRes] = await Promise.allSettled([
+        axios.get(`${backendUrl}/api/admin/categories`, {
+          headers: { token, Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${backendUrl}/api/product/list`),
+      ]);
+
+      const dbCats =
+        catRes.status === "fulfilled" && catRes.value?.data?.success
+          ? catRes.value.data.categories || []
+          : [];
+
+      const backendProds =
+        prodRes.status === "fulfilled" &&
+        prodRes.value?.data?.success &&
+        Array.isArray(prodRes.value.data.products)
+          ? prodRes.value.data.products
+          : [];
+
+      const backendNames = new Set(
+        backendProds.map((p) => String(p.name || "").trim().toLowerCase())
+      );
+      const mergedProds = [
+        ...backendProds,
+        ...(Array.isArray(assetProducts) ? assetProducts : []).filter(
+          (a) => !backendNames.has(String(a.name || "").trim().toLowerCase())
+        ),
+      ];
+      setAllProducts(mergedProds);
+
+      // Merge DB categories with CATEGORY_CATALOG so all 16+ departments always appear
+      const catMap = new Map();
+      Object.entries(CATEGORY_CATALOG).forEach(([key, cfg]) => {
+        catMap.set(key.toLowerCase(), {
+          _id: `catalog-${key}`,
+          isCatalogDefault: true,
+          name: key,
+          label: cfg.label,
+          description: `${cfg.subCategories.length} subcategories`,
+          subCategories: cfg.subCategories,
+        });
       });
-      if (res.data?.success) {
-        setCategories(res.data.categories || []);
-      }
+
+      dbCats.forEach((c) => {
+        const k = String(c.name || "").trim().toLowerCase();
+        const existing = catMap.get(k);
+        catMap.set(k, {
+          ...(existing || {}),
+          ...c,
+          isCatalogDefault: false,
+          subCategories:
+            Array.isArray(c.subCategories) && c.subCategories.length > 0
+              ? c.subCategories
+              : existing?.subCategories || [],
+        });
+      });
+
+      const mergedCats = Array.from(catMap.values()).map((cat) => {
+        const count = mergedProds.filter(
+          (p) =>
+            String(p.category || "").trim().toLowerCase() ===
+            String(cat.name || "").trim().toLowerCase()
+        ).length;
+        return { ...cat, productCount: count };
+      });
+
+      setCategories(mergedCats);
     } catch (err) {
       toast.error(err?.response?.data?.message || "Failed to load categories");
     } finally {
       setLoading(false);
     }
   }, [token]);
+
+  const selectedCategoryProducts = useMemo(() => {
+    if (!selectedCategoryName) return [];
+    return allProducts.filter(
+      (p) =>
+        String(p.category || "").trim().toLowerCase() ===
+        selectedCategoryName.trim().toLowerCase()
+    );
+  }, [allProducts, selectedCategoryName]);
 
   useEffect(() => {
     if (token) fetchCategories();
@@ -191,21 +267,84 @@ const Categories = ({ token }) => {
               <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
+                  onClick={() => setSelectedCategoryName(cat.name)}
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  View Products ({cat.productCount || 0})
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleEdit(cat)}
                   className="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-[#2874f0] text-xs font-bold cursor-pointer"
                 >
                   Edit
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(cat._id, cat.name)}
-                  className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold ml-auto cursor-pointer"
-                >
-                  Delete
-                </button>
+                {!cat.isCatalogDefault && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(cat._id, cat.name)}
+                    className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold ml-auto cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Selected Category Products Section */}
+      {selectedCategoryName && (
+        <div className="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-base font-black text-slate-900">
+                {selectedCategoryName} Products ({selectedCategoryProducts.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                All products in {selectedCategoryName}. Click Edit in Product List to modify price, image, or sizes.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/list")}
+              className="px-4 py-2 rounded-xl bg-[#2874f0] hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+            >
+              Edit in Product List →
+            </button>
+          </div>
+
+          {selectedCategoryProducts.length === 0 ? (
+            <p className="text-xs text-slate-400 py-4">
+              No products found in {selectedCategoryName} yet.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {selectedCategoryProducts.map((prod, idx) => {
+                const img = Array.isArray(prod.image) ? prod.image[0] : prod.image;
+                return (
+                  <div
+                    key={prod._id || prod.id || idx}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-slate-200/80 bg-slate-50/50"
+                  >
+                    <img
+                      src={img}
+                      alt={prod.name}
+                      className="w-12 h-12 rounded-lg object-cover border border-slate-200 bg-white shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-800 truncate">{prod.name}</p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {prod.subCategory || "General"} • {currency || "₹"}
+                        {Number(prod.price || 0).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

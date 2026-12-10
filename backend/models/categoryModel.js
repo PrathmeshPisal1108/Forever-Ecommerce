@@ -22,6 +22,10 @@ const categorySchema = new mongoose.Schema(
       type: [String],
       default: ["Topwear", "Bottomwear", "Winterwear"],
     },
+    defaultSizes: {
+      type: [String],
+      default: ["S", "M", "L", "XL", "XXL"],
+    },
     active: {
       type: Boolean,
       default: true,

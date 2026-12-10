@@ -89,6 +89,7 @@ const Home = () => {
   const fashionCategories = [
     {
       id: "men",
+      categoryParam: "Men",
       title: "Men's Collection",
       subtitle: "Tailored Shirts, Jackets, Denim & Sneakers",
       badge: "UP TO 50% OFF",
@@ -102,6 +103,7 @@ const Home = () => {
     },
     {
       id: "women",
+      categoryParam: "Women",
       title: "Women's Collection",
       subtitle: "Dresses, Ethnic Wear, Handbags & Heels",
       badge: "NEW ARRIVALS",
@@ -115,6 +117,7 @@ const Home = () => {
     },
     {
       id: "kids",
+      categoryParam: "Kids",
       title: "Kids' Collection",
       subtitle: "Comfy Tees, Party Wear, Toys & Footwear",
       badge: "FLAT 40% OFF",
@@ -519,7 +522,7 @@ const Home = () => {
                     {cat.subcategories.map((sub, sIdx) => (
                       <Link
                         key={sIdx}
-                        to={`/collection?category=${cat.title.split(" ")[0]}&subCategory=${encodeURIComponent(sub)}`}
+                        to={`/collection?category=${encodeURIComponent(cat.categoryParam)}&subCategory=${encodeURIComponent(sub)}`}
                         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                         className="text-[11px] font-semibold text-slate-600 bg-slate-50 hover:bg-blue-50 hover:text-blue-600 border border-slate-200/80 px-2.5 py-1 rounded-lg transition-colors"
                       >

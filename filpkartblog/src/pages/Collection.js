@@ -294,6 +294,20 @@ const Collection = () => {
         Topwear: 0,
         Bottomwear: 0,
         Winterwear: 0,
+        // Men's, Women's & Kids' Collection Subcategories
+        "Casual Shirts": 0,
+        Jeans: 0,
+        "T-Shirts": 0,
+        Jackets: 0,
+        Dresses: 0,
+        "Tops & Tees": 0,
+        "Ethnic Wear": 0,
+        Handbags: 0,
+        Heels: 0,
+        "Boys Clothing": 0,
+        "Girls Dresses": 0,
+        "Baby Care": 0,
+        Shoes: 0,
       },
       ratings: {
         4: 0,
@@ -351,6 +365,19 @@ const Collection = () => {
       else if (sub === "topwear") counts.subCategories.Topwear++;
       else if (sub === "bottomwear") counts.subCategories.Bottomwear++;
       else if (sub === "winterwear") counts.subCategories.Winterwear++;
+      else if (sub === "casual shirts") counts.subCategories["Casual Shirts"]++;
+      else if (sub === "jeans") counts.subCategories.Jeans++;
+      else if (sub === "t-shirts") counts.subCategories["T-Shirts"]++;
+      else if (sub === "jackets") counts.subCategories.Jackets++;
+      else if (sub === "dresses") counts.subCategories.Dresses++;
+      else if (sub === "tops & tees") counts.subCategories["Tops & Tees"]++;
+      else if (sub === "ethnic wear") counts.subCategories["Ethnic Wear"]++;
+      else if (sub === "handbags") counts.subCategories.Handbags++;
+      else if (sub === "heels") counts.subCategories.Heels++;
+      else if (sub === "boys clothing") counts.subCategories["Boys Clothing"]++;
+      else if (sub === "girls dresses") counts.subCategories["Girls Dresses"]++;
+      else if (sub === "baby care") counts.subCategories["Baby Care"]++;
+      else if (sub === "shoes") counts.subCategories.Shoes++;
 
       // Rating counts
       const r = getProductRating(item);
@@ -885,6 +912,19 @@ const Collection = () => {
             { label: "Topwear", count: filterCounts.subCategories.Topwear },
             { label: "Bottomwear", count: filterCounts.subCategories.Bottomwear },
             { label: "Winterwear", count: filterCounts.subCategories.Winterwear },
+            { label: "Casual Shirts", count: filterCounts.subCategories["Casual Shirts"] },
+            { label: "Jeans", count: filterCounts.subCategories.Jeans },
+            { label: "T-Shirts", count: filterCounts.subCategories["T-Shirts"] },
+            { label: "Jackets", count: filterCounts.subCategories.Jackets },
+            { label: "Dresses", count: filterCounts.subCategories.Dresses },
+            { label: "Tops & Tees", count: filterCounts.subCategories["Tops & Tees"] },
+            { label: "Ethnic Wear", count: filterCounts.subCategories["Ethnic Wear"] },
+            { label: "Handbags", count: filterCounts.subCategories.Handbags },
+            { label: "Heels", count: filterCounts.subCategories.Heels },
+            { label: "Boys Clothing", count: filterCounts.subCategories["Boys Clothing"] },
+            { label: "Girls Dresses", count: filterCounts.subCategories["Girls Dresses"] },
+            { label: "Baby Care", count: filterCounts.subCategories["Baby Care"] },
+            { label: "Shoes", count: filterCounts.subCategories.Shoes },
             { label: "Footwear", count: filterCounts.categories.Footwear },
             { label: "Helmets & Riding Gear", count: filterCounts.subCategories["Helmets & Riding Gear"] },
             { label: "Self Help & Business", count: filterCounts.subCategories["Self Help & Business"] },
