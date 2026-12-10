@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { ShopContext } from "../context/ShopContext";
 import LatestCollection from "../components/LatestCollection";
 import BestSeller from "../components/BestSeller";
 import OurPolicy from "../components/OurPolicy";
@@ -14,6 +15,7 @@ import appleLogo from "../assets/brand-logos/apple.svg";
 import sonyLogo from "../assets/brand-logos/sony.svg";
 
 const Home = () => {
+  const { deletedProducts } = useContext(ShopContext);
   // ========================================================
   // 1. FULL-WIDTH FASHION & LIFESTYLE HERO BANNER SLIDES
   // ========================================================
@@ -198,7 +200,7 @@ const Home = () => {
   // ========================================================
   // 5. TOP DEALS ON TECH CAROUSEL
   // ========================================================
-  const techDeals = [
+  const techDeals = useMemo(() => [
     {
       id: "mob_s25",
       name: "Galaxy S25",
@@ -271,7 +273,19 @@ const Home = () => {
         "https://images.unsplash.com/photo-1695048133142-1a20484d2569?q=80&w=600&auto=format",
       badge: "Latest",
     },
-  ];
+  ], []);
+
+  const visibleTechDeals = useMemo(() => {
+    const deletedIdSet = new Set((deletedProducts?.ids || []).map(String));
+    const deletedNameSet = new Set(
+      (deletedProducts?.names || []).map((n) => String(n).trim().toLowerCase())
+    );
+    return techDeals.filter((item) => {
+      const id = String(item.id || "");
+      const normName = item.name ? String(item.name).trim().toLowerCase() : "";
+      return !deletedIdSet.has(id) && !(normName && deletedNameSet.has(normName));
+    });
+  }, [techDeals, deletedProducts]);
 
   const techScrollRef = useRef(null);
 
@@ -590,10 +604,10 @@ const Home = () => {
 
           <div
             ref={techScrollRef}
-            className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto scrollbar-none pt-4 pb-2 touch-pan-x"
+            className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto scrollbar-none scroll-smooth pt-4 pb-2 touch-pan-x"
             style={{ WebkitOverflowScrolling: "touch" }}
           >
-            {techDeals.map((item) => (
+            {visibleTechDeals.map((item) => (
               <Link
                 key={item.id}
                 to={`/product/${item.id}`}

@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 const fs = require("fs");
 const productModel = require("../models/productModel");
 const stockOverrideModel = require("../models/stockOverrideModel");
+const deletedProductModel = require("../models/deletedProductModel");
 
 const uploadDir = path.resolve(__dirname, "../public/uploads");
 
@@ -959,6 +960,7 @@ const listProducts = async (req, res) => {
 const removeProduct = async (req, res) => {
   try {
     const id = req.body?.id || req.body?.productId || req.params?.id;
+    const productName = req.body?.name || req.body?.productName || "";
 
     if (!id) {
       return res.status(400).json({
@@ -968,23 +970,19 @@ const removeProduct = async (req, res) => {
     }
 
     const cleanId = String(id).replace(/^["']+|["']+$/g, "").trim();
+    let deletedDoc = null;
 
-    if (!mongoose.Types.ObjectId.isValid(cleanId)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid product ID format: "${cleanId}"`,
-      });
+    if (mongoose.Types.ObjectId.isValid(cleanId)) {
+      deletedDoc = await productModel.findByIdAndDelete(cleanId);
     }
 
-    // Delete product record from MongoDB
-    const product = await productModel.findByIdAndDelete(cleanId);
-
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found or already deleted",
-      });
-    }
+    // Record in deletedProductModel so asset-catalog items and deleted DB items stay removed on storefront
+    const nameToStore = (deletedDoc?.name || productName || "").trim();
+    await deletedProductModel.findOneAndUpdate(
+      { productId: cleanId },
+      { productId: cleanId, productName: nameToStore },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
 
     return res.status(200).json({
       success: true,
@@ -1334,6 +1332,30 @@ const updateProduct = async (req, res) => {
 };
 
 // =====================================================
+// GET ALL DELETED PRODUCT IDS & NAMES (PUBLIC)
+// =====================================================
+const getDeletedProducts = async (req, res) => {
+  try {
+    const docs = await deletedProductModel.find({}).lean();
+    const deletedIds = docs.map((d) => String(d.productId)).filter(Boolean);
+    const deletedNames = docs
+      .map((d) => String(d.productName || "").trim().toLowerCase())
+      .filter(Boolean);
+    return res.status(200).json({
+      success: true,
+      deletedIds,
+      deletedNames,
+    });
+  } catch (error) {
+    return res.status(200).json({
+      success: true,
+      deletedIds: [],
+      deletedNames: [],
+    });
+  }
+};
+
+// =====================================================
 // EXPORTS
 // =====================================================
 module.exports = {
@@ -1341,6 +1363,7 @@ module.exports = {
   addProduct,
   updateProduct,
   removeProduct,
+  getDeletedProducts,
   updateProductStock,
   getStockOverrides,
   singleProduct,

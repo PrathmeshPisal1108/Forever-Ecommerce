@@ -6,7 +6,7 @@ import ProductSkeleton from "./ProductSkeleton";
 import { Link } from "react-router-dom";
 
 const LatestCollection = () => {
-  const { products, productsLoading } = useContext(ShopContext);
+  const { products, productsLoading, deletedProducts } = useContext(ShopContext);
   const [selectedType, setSelectedType] = useState("All");
   const [latestProducts, setLatestProducts] = useState([]);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -160,17 +160,28 @@ const LatestCollection = () => {
 
   useEffect(() => {
     if (products && products.length > 0) {
-      let filtered = [...products];
+      const deletedIdSet = new Set((deletedProducts?.ids || []).map(String));
+      const deletedNameSet = new Set(
+        (deletedProducts?.names || []).map((n) => String(n).trim().toLowerCase())
+      );
+
+      const availableProducts = products.filter((item) => {
+        const id = String(item._id || item.id || "");
+        const normName = item.name ? String(item.name).trim().toLowerCase() : "";
+        return !deletedIdSet.has(id) && !(normName && deletedNameSet.has(normName));
+      });
+
+      let filtered = [...availableProducts];
 
       if (selectedType !== "All") {
         if (selectedType === "Fashion") {
-          filtered = products.filter((item) =>
+          filtered = availableProducts.filter((item) =>
             ["fashion", "men", "women", "kids"].includes(
               String(item.category || "").toLowerCase()
             )
           );
         } else {
-          filtered = products.filter(
+          filtered = availableProducts.filter(
             (item) =>
               String(item.category || "").toLowerCase() ===
                 selectedType.toLowerCase() ||
@@ -182,7 +193,7 @@ const LatestCollection = () => {
 
       setLatestProducts(filtered.slice(0, 10));
     }
-  }, [products, selectedType]);
+  }, [products, selectedType, deletedProducts]);
 
   return (
     <section className="my-6 sm:my-10 lg:my-12 w-full">

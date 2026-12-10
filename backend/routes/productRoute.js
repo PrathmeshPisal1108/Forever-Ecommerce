@@ -5,6 +5,7 @@ const {
   addProduct,
   updateProduct,
   removeProduct,
+  getDeletedProducts,
   updateProductStock,
   getStockOverrides,
   singleProduct,
@@ -102,8 +103,9 @@ productRouter.get("/single", singleProduct);
 productRouter.get("/single/:id", singleProduct);
 
 // ======================================================
-// STOCK OVERRIDES — PUBLIC (storefront fetches on load)
+// STOCK OVERRIDES & DELETED PRODUCTS — PUBLIC (storefront fetches on load)
 // ======================================================
 productRouter.get("/stock-overrides", getStockOverrides);
+productRouter.get("/deleted", getDeletedProducts);
 
 module.exports = productRouter;

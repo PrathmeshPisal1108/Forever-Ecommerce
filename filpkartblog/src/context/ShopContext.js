@@ -129,6 +129,14 @@ const ShopContextProvider = (props) => {
     return initialProducts || [];
   });
   const [productsLoading, setProductsLoading] = useState(false);
+  const [deletedProducts, setDeletedProducts] = useState(() => {
+    try {
+      const saved = localStorage.getItem("forever_deleted_products");
+      return saved ? JSON.parse(saved) : { ids: [], names: [] };
+    } catch {
+      return { ids: [], names: [] };
+    }
+  });
 
   // ─────────────────────────────────────────────────────────────────────────
   // Stock Overrides — authoritative map fetched from backend on startup.
@@ -159,10 +167,29 @@ const ShopContextProvider = (props) => {
   });
 
   // ================= FETCH PRODUCTS FROM BACKEND =================
-  const getProductsData = useCallback(async () => {
+  const getProductsData = useCallback(async (silent = false) => {
     try {
-      setProductsLoading(true);
-      const response = await axios.get(`${backendUrl}/api/product/list`);
+      if (!silent) setProductsLoading(true);
+      const [response, deletedRes] = await Promise.all([
+        axios.get(`${backendUrl}/api/product/list`),
+        axios.get(`${backendUrl}/api/product/deleted`).catch(() => ({ data: null })),
+      ]);
+
+      let deletedIdSet = new Set();
+      let deletedNameSet = new Set();
+      if (deletedRes?.data?.success) {
+        const ids = (deletedRes.data.deletedIds || []).map(String);
+        const names = (deletedRes.data.deletedNames || []).map((n) =>
+          String(n).trim().toLowerCase()
+        );
+        deletedIdSet = new Set(ids);
+        deletedNameSet = new Set(names);
+        const nextDeleted = { ids, names };
+        setDeletedProducts(nextDeleted);
+        try {
+          localStorage.setItem("forever_deleted_products", JSON.stringify(nextDeleted));
+        } catch {}
+      }
 
       if (response.data && response.data.success && Array.isArray(response.data.products)) {
         const backendProducts = response.data.products;
@@ -190,13 +217,17 @@ const ShopContextProvider = (props) => {
         const combinedMap = new Map();
         const nameToKey = new Map();
 
-        // 1. Add all initial catalog products from assets
+        // 1. Add all initial catalog products from assets (excluding deleted ones)
         (initialProducts || []).forEach((item) => {
           if (item && item._id) {
             const id = String(item._id);
+            const normName = item.name ? String(item.name).trim().toLowerCase() : "";
+            if (deletedIdSet.has(id) || (normName && deletedNameSet.has(normName))) {
+              return;
+            }
             combinedMap.set(id, item);
             if (item.name) {
-              nameToKey.set(String(item.name).trim().toLowerCase(), id);
+              nameToKey.set(normName, id);
             }
           }
         });
@@ -237,7 +268,7 @@ const ShopContextProvider = (props) => {
       );
       setProducts((prev) => (prev && prev.length > 0 ? prev : initialProducts || []));
     } finally {
-      setProductsLoading(false);
+      if (!silent) setProductsLoading(false);
     }
   }, []);
 
@@ -296,12 +327,12 @@ const ShopContextProvider = (props) => {
   // admin updates a product, or periodically in the background (cross-origin sync)
   useEffect(() => {
     const handleRefresh = () => {
-      getProductsData();
+      getProductsData(true);
       fetchStockOverrides();
     };
     const handleStorage = (e) => {
       if (e.key === "forever_product_updated") {
-        getProductsData();
+        getProductsData(true);
         fetchStockOverrides();
       }
     };
@@ -311,7 +342,7 @@ const ShopContextProvider = (props) => {
 
     const pollInterval = setInterval(() => {
       if (document.visibilityState === "visible") {
-        getProductsData();
+        getProductsData(true);
         fetchStockOverrides();
       }
     }, 10000);
@@ -506,6 +537,7 @@ const ShopContextProvider = (props) => {
     getCartAmount,
     stockOverrides,
     fetchStockOverrides,
+    deletedProducts,
   };
 
   return (

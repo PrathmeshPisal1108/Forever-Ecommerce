@@ -330,17 +330,28 @@ const List = ({ token }) => {
 
       const stockOverrides = getSavedStockOverrides();
       let backendProducts = [];
+      let deletedIdSet = new Set();
+      let deletedNameSet = new Set();
 
       const baseUrl = resolveLiveBaseUrl(backendUrl);
 
       try {
-        const response = await axios.get(`${baseUrl}/api/product/list`);
+        const [listRes, delRes] = await Promise.allSettled([
+          axios.get(`${baseUrl}/api/product/list`),
+          axios.get(`${baseUrl}/api/product/deleted`),
+        ]);
         if (
-          response.data &&
-          response.data.success &&
-          Array.isArray(response.data.products)
+          listRes.status === "fulfilled" &&
+          listRes.value?.data?.success &&
+          Array.isArray(listRes.value.data.products)
         ) {
-          backendProducts = response.data.products;
+          backendProducts = listRes.value.data.products;
+        }
+        if (delRes.status === "fulfilled" && delRes.value?.data?.success) {
+          deletedIdSet = new Set((delRes.value.data.deletedIds || []).map(String));
+          deletedNameSet = new Set(
+            (delRes.value.data.deletedNames || []).map((n) => String(n).trim().toLowerCase())
+          );
         }
       } catch (apiErr) {
         console.warn(
@@ -373,12 +384,17 @@ const List = ({ token }) => {
       );
       const backendIds = new Set(mappedBackend.map((p) => String(p._id)));
 
-      // Include asset products that are not duplicated in backend
+      // Include asset products that are not duplicated in backend and not deleted
       const mappedAssets = fallbackAssets
         .filter((assetItem) => {
           const assetId = String(assetItem._id || assetItem.id);
           const assetName = (assetItem.name || "").trim().toLowerCase();
-          return !backendIds.has(assetId) && !backendNames.has(assetName);
+          return (
+            !backendIds.has(assetId) &&
+            !backendNames.has(assetName) &&
+            !deletedIdSet.has(assetId) &&
+            !deletedNameSet.has(assetName)
+          );
         })
         .map((assetItem) => {
           const assetId = String(assetItem._id || assetItem.id);
@@ -509,11 +525,11 @@ const List = ({ token }) => {
         (p) => String(p._id || p.id) === String(id)
       );
 
-      if (activeToken && targetProduct && !targetProduct.isAssetOnly) {
+      if (activeToken) {
         const baseUrl = resolveLiveBaseUrl(backendUrl);
         const response = await axios.post(
           `${baseUrl}/api/product/remove`,
-          { id },
+          { id, name: targetProduct?.name || "" },
           {
             headers: {
               token: activeToken,

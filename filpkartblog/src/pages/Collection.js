@@ -12,6 +12,7 @@ const Collection = () => {
     setSearch,
     productsLoading,
     stockOverrides: contextStockOverrides,
+    deletedProducts,
   } = useContext(ShopContext);
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -144,11 +145,19 @@ const Collection = () => {
   const catalogProducts = useMemo(() => {
     const combinedMap = new Map();
     const nameToKey = new Map();
+    const deletedIdSet = new Set((deletedProducts?.ids || []).map(String));
+    const deletedNameSet = new Set(
+      (deletedProducts?.names || []).map((n) => String(n).trim().toLowerCase())
+    );
 
-    // 1. Add all initial asset products (all 90+ Flipkart & Forever items)
+    // 1. Add all initial asset products (excluding deleted ones)
     (defaultAssetProducts || []).forEach((item) => {
       if (item && (item._id || item.id)) {
         const id = String(item._id || item.id);
+        const normName = item.name ? String(item.name).trim().toLowerCase() : "";
+        if (deletedIdSet.has(id) || (normName && deletedNameSet.has(normName))) {
+          return;
+        }
         const override = stockOverrides[id];
         const inStock =
           override !== undefined
@@ -158,7 +167,7 @@ const Collection = () => {
             : true;
         combinedMap.set(id, { ...item, inStock });
         if (item.name) {
-          nameToKey.set(String(item.name).trim().toLowerCase(), id);
+          nameToKey.set(normName, id);
         }
       }
     });
@@ -190,7 +199,7 @@ const Collection = () => {
       });
     }
     return Array.from(combinedMap.values());
-  }, [products, stockOverrides]);
+  }, [products, stockOverrides, deletedProducts]);
 
   // =========================================
   // SYNC FROM URL QUERY PARAMETERS

@@ -5,7 +5,7 @@ import ProductSkeleton from "./ProductSkeleton";
 import { Link } from "react-router-dom";
 
 const BestSeller = () => {
-  const { products, productsLoading } = useContext(ShopContext);
+  const { products, productsLoading, deletedProducts } = useContext(ShopContext);
   const [activeCategory, setActiveCategory] = useState("All");
   const [bestSeller, setBestSeller] = useState([]);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -120,7 +120,18 @@ const BestSeller = () => {
 
   useEffect(() => {
     if (Array.isArray(products) && products.length > 0) {
-      let items = products.filter(
+      const deletedIdSet = new Set((deletedProducts?.ids || []).map(String));
+      const deletedNameSet = new Set(
+        (deletedProducts?.names || []).map((n) => String(n).trim().toLowerCase())
+      );
+
+      const availableProducts = products.filter((item) => {
+        const id = String(item._id || item.id || "");
+        const normName = item.name ? String(item.name).trim().toLowerCase() : "";
+        return !deletedIdSet.has(id) && !(normName && deletedNameSet.has(normName));
+      });
+
+      let items = availableProducts.filter(
         (item) =>
           item.bestseller === true ||
           item.bestseller === "true" ||
@@ -147,7 +158,7 @@ const BestSeller = () => {
       if (items.length > 0) {
         setBestSeller(items.slice(0, 10));
       } else {
-        const catFallback = products.filter(
+        const catFallback = availableProducts.filter(
           (item) =>
             String(item.category || "").toLowerCase() ===
             activeCategory.toLowerCase()
@@ -157,7 +168,7 @@ const BestSeller = () => {
     } else {
       setBestSeller([]);
     }
-  }, [products, activeCategory]);
+  }, [products, activeCategory, deletedProducts]);
 
   if (!productsLoading && (!bestSeller || bestSeller.length === 0)) return null;
 
