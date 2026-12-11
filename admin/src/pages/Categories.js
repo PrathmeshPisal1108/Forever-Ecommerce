@@ -6,6 +6,69 @@ import { useNavigate } from "react-router-dom";
 import { products as assetProducts } from "../assets/assets";
 import { CATEGORY_CATALOG } from "./Add";
 
+const matchesCollectionCategory = (item, targetCatId) => {
+  if (!targetCatId || targetCatId === "all") return true;
+  const selectedCat = targetCatId.trim().toLowerCase();
+  const productCategory = String(item?.category || "").trim().toLowerCase();
+  const productSubCategory = String(item?.subCategory || "").trim().toLowerCase();
+
+  if (selectedCat === "mobiles") {
+    return productCategory === "mobiles" || productSubCategory === "smartphones";
+  }
+  if (selectedCat === "laptops") {
+    return (
+      productSubCategory === "laptops" ||
+      (productCategory === "electronics" && productSubCategory === "laptops")
+    );
+  }
+  if (selectedCat === "electronics") {
+    return productCategory === "electronics";
+  }
+  if (selectedCat === "appliances") {
+    return (
+      productCategory === "appliances" ||
+      productSubCategory.includes("tv") ||
+      productSubCategory.includes("kitchen")
+    );
+  }
+  if (selectedCat === "sports") {
+    return productCategory === "sports" || productSubCategory.includes("sports");
+  }
+  if (selectedCat === "toys") {
+    return productCategory === "toys" || productSubCategory.includes("toys");
+  }
+  if (selectedCat === "furniture" || selectedCat === "home") {
+    return (
+      productCategory === "furniture" ||
+      productCategory === "home" ||
+      productSubCategory.includes("furniture")
+    );
+  }
+  if (selectedCat === "fashion") {
+    return (
+      productCategory === "fashion" ||
+      ["men", "women", "kids"].includes(productCategory)
+    );
+  }
+  if (selectedCat === "men") return productCategory === "men";
+  if (selectedCat === "women") return productCategory === "women";
+  if (selectedCat === "kids") {
+    return (
+      productCategory === "kids" ||
+      productCategory === "toys" ||
+      productSubCategory.includes("toys")
+    );
+  }
+  if (selectedCat === "footwear") {
+    return (
+      productCategory === "footwear" ||
+      productSubCategory.includes("footwear") ||
+      productSubCategory.includes("shoe")
+    );
+  }
+  return selectedCat === productCategory;
+};
+
 const Categories = ({ token }) => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
@@ -21,11 +84,12 @@ const Categories = ({ token }) => {
   const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
-      const [catRes, prodRes] = await Promise.allSettled([
+      const [catRes, prodRes, delRes] = await Promise.allSettled([
         axios.get(`${backendUrl}/api/admin/categories`, {
           headers: { token, Authorization: `Bearer ${token}` },
         }),
         axios.get(`${backendUrl}/api/product/list`),
+        axios.get(`${backendUrl}/api/product/deleted`),
       ]);
 
       const dbCats =
@@ -40,18 +104,54 @@ const Categories = ({ token }) => {
           ? prodRes.value.data.products
           : [];
 
-      const backendNames = new Set(
-        backendProds.map((p) => String(p.name || "").trim().toLowerCase())
-      );
-      const mergedProds = [
-        ...backendProds,
-        ...(Array.isArray(assetProducts) ? assetProducts : []).filter(
-          (a) => !backendNames.has(String(a.name || "").trim().toLowerCase())
-        ),
-      ];
+      const deletedIdSet =
+        delRes.status === "fulfilled" && delRes.value?.data?.success
+          ? new Set((delRes.value.data.deletedIds || []).map(String))
+          : new Set();
+      const deletedNameSet =
+        delRes.status === "fulfilled" && delRes.value?.data?.success
+          ? new Set(
+              (delRes.value.data.deletedNames || []).map((n) =>
+                String(n).trim().toLowerCase()
+              )
+            )
+          : new Set();
+
+      // Deduplicate by ID & normalized name (mirrors List.js and Collection.js)
+      const combinedMap = new Map();
+      const nameToKey = new Map();
+
+      (Array.isArray(assetProducts) ? assetProducts : []).forEach((assetItem) => {
+        if (!assetItem || !(assetItem._id || assetItem.id)) return;
+        const assetId = String(assetItem._id || assetItem.id);
+        const normName = String(assetItem.name || "").trim().toLowerCase();
+        if (deletedIdSet.has(assetId) || (normName && deletedNameSet.has(normName))) {
+          return;
+        }
+        if (normName && nameToKey.has(normName)) {
+          const oldKey = nameToKey.get(normName);
+          if (oldKey !== assetId) combinedMap.delete(oldKey);
+        }
+        combinedMap.set(assetId, { ...assetItem, _id: assetId });
+        if (normName) nameToKey.set(normName, assetId);
+      });
+
+      [...backendProds].reverse().forEach((item) => {
+        if (!item || !item._id) return;
+        const id = String(item._id);
+        const normName = String(item.name || "").trim().toLowerCase();
+        if (normName && nameToKey.has(normName)) {
+          const oldKey = nameToKey.get(normName);
+          if (oldKey !== id) combinedMap.delete(oldKey);
+        }
+        combinedMap.set(id, { ...item, _id: id });
+        if (normName) nameToKey.set(normName, id);
+      });
+
+      const mergedProds = Array.from(combinedMap.values());
       setAllProducts(mergedProds);
 
-      // Merge DB categories with CATEGORY_CATALOG so all 16+ departments always appear
+      // Merge DB categories with CATEGORY_CATALOG + Laptops so all 17 departments appear
       const catMap = new Map();
       Object.entries(CATEGORY_CATALOG).forEach(([key, cfg]) => {
         catMap.set(key.toLowerCase(), {
@@ -63,6 +163,17 @@ const Categories = ({ token }) => {
           subCategories: cfg.subCategories,
         });
       });
+
+      if (!catMap.has("laptops")) {
+        catMap.set("laptops", {
+          _id: "catalog-Laptops",
+          isCatalogDefault: true,
+          name: "Laptops",
+          label: "💻 Laptops",
+          description: "Laptops & Ultrabooks",
+          subCategories: ["Laptops"],
+        });
+      }
 
       dbCats.forEach((c) => {
         const k = String(c.name || "").trim().toLowerCase();
@@ -79,10 +190,8 @@ const Categories = ({ token }) => {
       });
 
       const mergedCats = Array.from(catMap.values()).map((cat) => {
-        const count = mergedProds.filter(
-          (p) =>
-            String(p.category || "").trim().toLowerCase() ===
-            String(cat.name || "").trim().toLowerCase()
+        const count = mergedProds.filter((p) =>
+          matchesCollectionCategory(p, cat.name)
         ).length;
         return { ...cat, productCount: count };
       });
@@ -97,10 +206,8 @@ const Categories = ({ token }) => {
 
   const selectedCategoryProducts = useMemo(() => {
     if (!selectedCategoryName) return [];
-    return allProducts.filter(
-      (p) =>
-        String(p.category || "").trim().toLowerCase() ===
-        selectedCategoryName.trim().toLowerCase()
+    return allProducts.filter((p) =>
+      matchesCollectionCategory(p, selectedCategoryName)
     );
   }, [allProducts, selectedCategoryName]);
 

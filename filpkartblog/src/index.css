@@ -10,6 +10,12 @@
   --theme-primary: #2563eb;
   --theme-secondary: #1d4ed8;
   --theme-accent: #f59e0b;
+  --peacock-bg: #E2E8E1;
+  --peacock-paper: #F3F0E7;
+  --peacock-ink: #10201F;
+  --peacock-gold: #B8862A;
+  --peacock-cobalt: #1F55A8;
+  --peacock-emerald: #0E7A5F;
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
