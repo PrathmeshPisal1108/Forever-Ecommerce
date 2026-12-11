@@ -308,11 +308,10 @@ const Login = () => {
             response.data.message || "Login successful! Redirecting..."
           );
 
+          window.dispatchEvent(new CustomEvent("peacock:startLoader"));
           window.dispatchEvent(new Event("authChange"));
 
-          setTimeout(() => {
-            navigate(redirectPath, { replace: true });
-          }, 500);
+          navigate(redirectPath, { replace: true });
         } else {
           setErrorMessage(response.data.message || "Invalid email or password");
         }
@@ -340,11 +339,10 @@ const Login = () => {
               "Account created successfully! Redirecting..."
           );
 
+          window.dispatchEvent(new CustomEvent("peacock:startLoader"));
           window.dispatchEvent(new Event("authChange"));
 
-          setTimeout(() => {
-            navigate(redirectPath, { replace: true });
-          }, 500);
+          navigate(redirectPath, { replace: true });
         } else {
           setErrorMessage(response.data.message || "Registration failed");
         }

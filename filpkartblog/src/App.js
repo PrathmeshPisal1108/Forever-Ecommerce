@@ -13,6 +13,7 @@ import PlaceOrder from './pages/PlaceOrder';
 import Orders from './pages/Orders';
 import Profile from './pages/Profile';
 import SearchBar from './components/SearchBar';
+import PeacockLoader from './components/PeacockLoader';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -26,6 +27,17 @@ const App = () => {
       localStorage.getItem("auth_token")
     );
   });
+  const [showPeacockLoader, setShowPeacockLoader] = useState(false);
+
+  useEffect(() => {
+    const handleStartLoader = () => {
+      setShowPeacockLoader(true);
+    };
+    window.addEventListener("peacock:startLoader", handleStartLoader);
+    return () => {
+      window.removeEventListener("peacock:startLoader", handleStartLoader);
+    };
+  }, []);
 
   useEffect(() => {
     const handleAuthChange = () => {
@@ -53,6 +65,9 @@ const App = () => {
 
   return (
     <div className='min-h-screen bg-[#f4f7fb] flex flex-col justify-between font-sans text-slate-800 w-full overflow-x-hidden selection:bg-blue-600 selection:text-white'>
+      {showPeacockLoader && (
+        <PeacockLoader onComplete={() => setShowPeacockLoader(false)} />
+      )}
       <ToastContainer
         position="top-right"
         autoClose={3000}

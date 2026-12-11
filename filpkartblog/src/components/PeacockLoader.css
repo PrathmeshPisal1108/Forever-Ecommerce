@@ -1,0 +1,288 @@
+.peacock-loader {
+  --bg: #E2E8E1;
+  --paper: #F3F0E7;
+  --ink: #10201F;
+  --ink-2: #2E3D3A;
+  --ink-3: #4E5E58;
+  --line: rgba(16, 32, 31, 0.14);
+  --ghost: #AEB7AD;
+  --gold: #B8862A;
+  --gold-2: #E2B85A;
+  --cobalt: #1F55A8;
+  --emerald: #0E7A5F;
+  --panel: #0F1D1C;
+  --panel-2: #172A28;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  opacity: 1;
+  transition: opacity 0.65s var(--ease);
+}
+
+.peacock-loader.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.peacock-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.peacock-fallback-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 45%, rgba(14, 122, 95, 0.14), rgba(31, 85, 168, 0.08) 45%, var(--bg) 75%);
+  animation: peacockBreath 4s var(--ease) infinite alternate;
+}
+
+@keyframes peacockBreath {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.03); }
+}
+
+/* Giant word behind the bird using mix-blend-mode: darken */
+.peacock-ghost-word {
+  position: absolute;
+  left: 50%;
+  top: 20vh;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(90px, 14.5vw, 270px);
+  line-height: 0.8;
+  text-transform: uppercase;
+  color: var(--ghost);
+  mix-blend-mode: darken;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0, 0, 0, 0.6) 92%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0, 0, 0, 0.6) 92%, rgba(0, 0, 0, 0.35) 100%);
+  opacity: 0;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  transition: opacity 1.6s var(--ease), letter-spacing 2.4s var(--ease);
+}
+
+.peacock-loader.is-playing .peacock-ghost-word {
+  opacity: 1;
+  letter-spacing: -0.02em;
+}
+
+.peacock-loader.is-fanned .peacock-ghost-word {
+  opacity: 0;
+  transition: opacity 1.4s var(--ease);
+}
+
+/* Legibility scrim */
+.peacock-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 62%, transparent) 0%, transparent 16%),
+    linear-gradient(0deg, color-mix(in srgb, var(--bg) 72%, transparent) 0%, transparent 28%);
+}
+
+/* Loader UI shell */
+.peacock-ui {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 36px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.peacock-rv {
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease) calc(var(--d, 0) * 90ms),
+    transform 0.9s var(--ease) calc(var(--d, 0) * 90ms),
+    filter 0.9s var(--ease) calc(var(--d, 0) * 90ms);
+}
+
+.peacock-loader.is-revealed .peacock-rv {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Top bar */
+.peacock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.peacock-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.peacock-brand-name {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Play fallback pill */
+.peacock-play-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+}
+
+/* Frosted pill */
+.peacock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(16, 32, 31, 0.08);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.peacock-pill:hover {
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateY(-1px);
+}
+
+/* Bottom status bar */
+.peacock-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.peacock-progress-track {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.peacock-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--emerald) 0%, var(--gold) 65%, var(--gold-2) 100%);
+  transition: width 0.25s linear;
+}
+
+.peacock-progress-glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 48px;
+  background: linear-gradient(90deg, transparent, var(--gold-2), transparent);
+  animation: peacockGlint 1.8s var(--ease) infinite;
+}
+
+@keyframes peacockGlint {
+  0% { left: -48px; }
+  100% { left: 100%; }
+}
+
+.peacock-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.peacock-status-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.peacock-mono-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.peacock-sub-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .peacock-ui {
+    padding: 16px;
+  }
+
+  .peacock-ghost-word {
+    font-size: 20vw;
+    top: 14vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peacock-loader,
+  .peacock-ghost-word,
+  .peacock-rv,
+  .peacock-progress-fill,
+  .peacock-progress-glint,
+  .peacock-fallback-bg {
+    transition: none !important;
+    animation: none !important;
+  }
+}
