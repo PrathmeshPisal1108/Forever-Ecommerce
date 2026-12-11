@@ -33,7 +33,8 @@ const STORAGE_STOCK_KEY = "forever_admin_stock_overrides";
 const COLLECTION_CATEGORIES = [
   { id: "all", label: "All Products", emoji: "🛍️" },
   { id: "Mobiles", label: "Mobiles", emoji: "📱" },
-  { id: "Electronics", label: "Electronics", emoji: "💻" },
+  { id: "Laptops", label: "Laptops", emoji: "💻" },
+  { id: "Electronics", label: "Electronics", emoji: "🎧" },
   { id: "Appliances", label: "Appliances", emoji: "📺" },
   { id: "Fashion", label: "Fashion", emoji: "👗" },
   { id: "Men", label: "Men", emoji: "👔" },
@@ -49,6 +50,74 @@ const COLLECTION_CATEGORIES = [
   { id: "2 Wheelers", label: "2 Wheelers", emoji: "🛵" },
   { id: "Food & Health", label: "Food & Health", emoji: "🍯" },
 ];
+
+const CATEGORY_ORDER = COLLECTION_CATEGORIES.reduce((acc, cat, idx) => {
+  if (cat.id !== "all") acc[cat.id.toLowerCase()] = idx;
+  return acc;
+}, {});
+
+const matchesCollectionCategory = (item, targetCatId) => {
+  if (!targetCatId || targetCatId === "all") return true;
+  const selectedCat = targetCatId.trim().toLowerCase();
+  const productCategory = String(item?.category || "").trim().toLowerCase();
+  const productSubCategory = String(item?.subCategory || "").trim().toLowerCase();
+
+  if (selectedCat === "mobiles") {
+    return productCategory === "mobiles" || productSubCategory === "smartphones";
+  }
+  if (selectedCat === "laptops") {
+    return (
+      productSubCategory === "laptops" ||
+      (productCategory === "electronics" && productSubCategory === "laptops")
+    );
+  }
+  if (selectedCat === "electronics") {
+    return productCategory === "electronics";
+  }
+  if (selectedCat === "appliances") {
+    return (
+      productCategory === "appliances" ||
+      productSubCategory.includes("tv") ||
+      productSubCategory.includes("kitchen")
+    );
+  }
+  if (selectedCat === "sports") {
+    return productCategory === "sports" || productSubCategory.includes("sports");
+  }
+  if (selectedCat === "toys") {
+    return productCategory === "toys" || productSubCategory.includes("toys");
+  }
+  if (selectedCat === "furniture" || selectedCat === "home") {
+    return (
+      productCategory === "furniture" ||
+      productCategory === "home" ||
+      productSubCategory.includes("furniture")
+    );
+  }
+  if (selectedCat === "fashion") {
+    return (
+      productCategory === "fashion" ||
+      ["men", "women", "kids"].includes(productCategory)
+    );
+  }
+  if (selectedCat === "men") return productCategory === "men";
+  if (selectedCat === "women") return productCategory === "women";
+  if (selectedCat === "kids") {
+    return (
+      productCategory === "kids" ||
+      productCategory === "toys" ||
+      productSubCategory.includes("toys")
+    );
+  }
+  if (selectedCat === "footwear") {
+    return (
+      productCategory === "footwear" ||
+      productSubCategory.includes("footwear") ||
+      productSubCategory.includes("shoe")
+    );
+  }
+  return selectedCat === productCategory;
+};
 
 const List = ({ token }) => {
   
@@ -377,43 +446,53 @@ const List = ({ token }) => {
         };
       });
 
-      // Prepare collection assets catalog
-      const fallbackAssets = Array.isArray(assetProducts) ? assetProducts : [];
-      const backendNames = new Set(
-        mappedBackend.map((p) => (p.name || "").trim().toLowerCase())
-      );
-      const backendIds = new Set(mappedBackend.map((p) => String(p._id)));
+      // Deduplicate by ID and normalized name (mirrors storefront Collection.js & ShopContext.js)
+      const combinedMap = new Map();
+      const nameToKey = new Map();
 
-      // Include asset products that are not duplicated in backend and not deleted
-      const mappedAssets = fallbackAssets
-        .filter((assetItem) => {
-          const assetId = String(assetItem._id || assetItem.id);
-          const assetName = (assetItem.name || "").trim().toLowerCase();
-          return (
-            !backendIds.has(assetId) &&
-            !backendNames.has(assetName) &&
-            !deletedIdSet.has(assetId) &&
-            !deletedNameSet.has(assetName)
-          );
-        })
-        .map((assetItem) => {
-          const assetId = String(assetItem._id || assetItem.id);
-          const overrideStock = stockOverrides[assetId];
-          return {
-            ...assetItem,
-            _id: assetId,
-            inStock:
-              overrideStock !== undefined
-                ? Boolean(overrideStock)
-                : assetItem.inStock !== undefined
-                ? Boolean(assetItem.inStock)
-                : true,
-            isAssetOnly: true,
-          };
+      (Array.isArray(assetProducts) ? assetProducts : []).forEach((assetItem) => {
+        if (!assetItem || !(assetItem._id || assetItem.id)) return;
+        const assetId = String(assetItem._id || assetItem.id);
+        const normName = (assetItem.name || "").trim().toLowerCase();
+        if (deletedIdSet.has(assetId) || (normName && deletedNameSet.has(normName))) {
+          return;
+        }
+        if (normName && nameToKey.has(normName)) {
+          const oldKey = nameToKey.get(normName);
+          if (oldKey !== assetId) {
+            combinedMap.delete(oldKey);
+          }
+        }
+        const overrideStock = stockOverrides[assetId];
+        combinedMap.set(assetId, {
+          ...assetItem,
+          _id: assetId,
+          inStock:
+            overrideStock !== undefined
+              ? Boolean(overrideStock)
+              : assetItem.inStock !== undefined
+              ? Boolean(assetItem.inStock)
+              : true,
+          isAssetOnly: true,
         });
+        if (normName) nameToKey.set(normName, assetId);
+      });
 
-      // Combined full catalog (Backend Products first, then Collection Items)
-      const combined = [[...mappedBackend].reverse(), ...mappedAssets].flat();
+      [...mappedBackend].reverse().forEach((item) => {
+        if (!item || !item._id) return;
+        const id = String(item._id);
+        const normName = (item.name || "").trim().toLowerCase();
+        if (normName && nameToKey.has(normName)) {
+          const oldKey = nameToKey.get(normName);
+          if (oldKey !== id) {
+            combinedMap.delete(oldKey);
+          }
+        }
+        combinedMap.set(id, item);
+        if (normName) nameToKey.set(normName, id);
+      });
+
+      const combined = Array.from(combinedMap.values());
 
       setList(combined);
     } catch (error) {
@@ -593,21 +672,16 @@ const List = ({ token }) => {
   const availableSubCategories = useMemo(() => {
     const set = new Set();
     list.forEach((item) => {
-      if (
-        (categoryFilter === "all" ||
-          (item.category || "").toLowerCase() ===
-            categoryFilter.toLowerCase()) &&
-        item.subCategory
-      ) {
+      if (matchesCollectionCategory(item, categoryFilter) && item.subCategory) {
         set.add(item.subCategory);
       }
     });
-    return Array.from(set);
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [list, categoryFilter]);
 
-  // ================= FILTERED PRODUCTS =================
+  // ================= FILTERED & CATEGORY-ARRANGED PRODUCTS =================
   const filteredProducts = useMemo(() => {
-    return list.filter((item) => {
+    const filtered = list.filter((item) => {
       // Search matching
       const query = searchTerm.toLowerCase().trim();
       const nameMatch = (item.name || "").toLowerCase().includes(query);
@@ -615,9 +689,10 @@ const List = ({ token }) => {
       const subCatMatch = (item.subCategory || "")
         .toLowerCase()
         .includes(query);
+      const brandMatch = (item.brand || "").toLowerCase().includes(query);
       const idMatch = String(item._id || "").toLowerCase().includes(query);
       const matchesSearch =
-        !query || nameMatch || catMatch || subCatMatch || idMatch;
+        !query || nameMatch || catMatch || subCatMatch || brandMatch || idMatch;
 
       // Stock status matching
       const isItemInStock =
@@ -626,12 +701,8 @@ const List = ({ token }) => {
       if (stockFilter === "inStock") matchesStock = isItemInStock === true;
       if (stockFilter === "outOfStock") matchesStock = isItemInStock === false;
 
-      // Category matching
-      let matchesCategory = true;
-      if (categoryFilter !== "all") {
-        matchesCategory =
-          (item.category || "").toLowerCase() === categoryFilter.toLowerCase();
-      }
+      // Category matching (mirrors storefront Collection.js)
+      const matchesCategory = matchesCollectionCategory(item, categoryFilter);
 
       // Subcategory matching
       let matchesSubCategory = true;
@@ -645,6 +716,20 @@ const List = ({ token }) => {
         matchesSearch && matchesStock && matchesCategory && matchesSubCategory
       );
     });
+
+    // Arrange products by category order, then subCategory, then name
+    return [...filtered].sort((a, b) => {
+      const catA = String(a.category || "Other").trim().toLowerCase();
+      const catB = String(b.category || "Other").trim().toLowerCase();
+      const orderA = CATEGORY_ORDER[catA] ?? 999;
+      const orderB = CATEGORY_ORDER[catB] ?? 999;
+      if (orderA !== orderB) return orderA - orderB;
+      if (catA !== catB) return catA.localeCompare(catB);
+      const subA = String(a.subCategory || "").toLowerCase();
+      const subB = String(b.subCategory || "").toLowerCase();
+      if (subA !== subB) return subA.localeCompare(subB);
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
   }, [list, searchTerm, stockFilter, categoryFilter, subCategoryFilter]);
 
   // Statistics counters
@@ -653,12 +738,14 @@ const List = ({ token }) => {
   const outOfStockCount = list.filter((p) => p.inStock === false).length;
   const bestsellerCount = list.filter((p) => Boolean(p.bestseller)).length;
 
-  // Category counts
+  // Category counts (mirrors storefront Collection.js filterCounts)
   const categoryCounts = useMemo(() => {
     const map = {};
-    list.forEach((p) => {
-      const cat = p.category || "Other";
-      map[cat] = (map[cat] || 0) + 1;
+    COLLECTION_CATEGORIES.forEach((cat) => {
+      if (cat.id === "all") return;
+      map[cat.id] = list.filter((p) =>
+        matchesCollectionCategory(p, cat.id)
+      ).length;
     });
     return map;
   }, [list]);
@@ -930,18 +1017,45 @@ const List = ({ token }) => {
           </div>
         )}
 
-        {/* Product Items */}
+        {/* Product Items (arranged by category) */}
         {!loading &&
-          filteredProducts.map((item) => {
+          filteredProducts.map((item, idx) => {
             const itemId = String(item._id || item.id);
+            const prevItem = idx > 0 ? filteredProducts[idx - 1] : null;
+            const currentCat = item.category || "General";
+            const showCategoryHeader =
+              categoryFilter === "all" &&
+              (!prevItem ||
+                (prevItem.category || "General").toLowerCase() !==
+                  currentCat.toLowerCase());
+            const catMeta = COLLECTION_CATEGORIES.find(
+              (c) => c.id.toLowerCase() === currentCat.toLowerCase()
+            );
             const isAvailable =
               item.inStock !== undefined ? Boolean(item.inStock) : true;
             const isUpdating = updatingStockId === itemId;
             const isDeleting = deletingId === itemId;
 
             return (
-              <div
-                key={itemId}
+              <React.Fragment key={itemId}>
+                {showCategoryHeader && (
+                  <div className="flex items-center justify-between px-4 py-2 mt-2 rounded-xl bg-gradient-to-r from-sky-100/80 to-blue-50/70 border border-sky-200/80 text-xs font-black text-sky-900 uppercase tracking-wider">
+                    <span className="flex items-center gap-1.5">
+                      <span>{catMeta?.emoji || "📦"}</span>
+                      <span>{currentCat}</span>
+                    </span>
+                    <span className="text-[11px] font-bold text-sky-700 bg-white/80 px-2.5 py-0.5 rounded-full border border-sky-200">
+                      {categoryCounts[currentCat] ||
+                        filteredProducts.filter(
+                          (p) =>
+                            (p.category || "General").toLowerCase() ===
+                            currentCat.toLowerCase()
+                        ).length}{" "}
+                      products
+                    </span>
+                  </div>
+                )}
+                <div
                 className={`
                   grid
                   grid-cols-[60px_1fr]
@@ -1182,6 +1296,7 @@ const List = ({ token }) => {
                   </button>
                 </div>
               </div>
+              </React.Fragment>
             );
           })}
       </div>
