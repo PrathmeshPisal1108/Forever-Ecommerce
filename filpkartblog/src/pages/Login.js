@@ -308,7 +308,7 @@ const Login = () => {
             response.data.message || "Login successful! Redirecting..."
           );
 
-          window.dispatchEvent(new CustomEvent("peacock:startLoader"));
+          window.dispatchEvent(new CustomEvent("app:startLoader"));
           window.dispatchEvent(new Event("authChange"));
 
           navigate(redirectPath, { replace: true });
@@ -339,7 +339,7 @@ const Login = () => {
               "Account created successfully! Redirecting..."
           );
 
-          window.dispatchEvent(new CustomEvent("peacock:startLoader"));
+          window.dispatchEvent(new CustomEvent("app:startLoader"));
           window.dispatchEvent(new Event("authChange"));
 
           navigate(redirectPath, { replace: true });
