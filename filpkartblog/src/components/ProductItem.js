@@ -1,6 +1,7 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext, formatProductImage, normalizeProductSizes } from "../context/ShopContext";
+import { animateFlyToCart } from "./flyToCart";
 
 const ProductItem = ({
   id,
@@ -22,6 +23,8 @@ const ProductItem = ({
   const { currency, backendUrl, addToCart, products } = useContext(ShopContext);
   const [isLiked, setIsLiked] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const imgContainerRef = useRef(null);
 
   const sizeList = useMemo(() => {
     const direct = normalizeProductSizes(sizes);
@@ -101,10 +104,13 @@ const ProductItem = ({
 
     const chosenSize = selectedSize || sizeList[0] || "";
     setAddingToCart(true);
-    addToCart(id, chosenSize, 1);
+    const added = addToCart(id, chosenSize, 1);
+    if (added && primaryImage) {
+      animateFlyToCart(imgContainerRef.current, primaryImage);
+    }
     setTimeout(() => {
       setAddingToCart(false);
-    }, 600);
+    }, 650);
   };
 
   const handleProductClick = () => {
@@ -128,7 +134,13 @@ const ProductItem = ({
         {/* =========================================
             CONSISTENT IMAGE BOX (UNIFORM ASPECT 4:5)
         ========================================= */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-2.5 sm:p-3 mb-3 border border-slate-100">
+        <div
+          ref={imgContainerRef}
+          className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-2.5 sm:p-3 mb-3 border border-slate-100"
+        >
+          {primaryImage && !imageLoaded && (
+            <div className="absolute inset-0 skeleton-shimmer rounded-xl" aria-hidden="true" />
+          )}
           {/* Wishlist Button */}
           <button
             type="button"
@@ -184,11 +196,15 @@ const ProductItem = ({
               src={primaryImage}
               alt={productName}
               loading="lazy"
+              onLoad={() => setImageLoaded(true)}
               onError={(e) => {
                 e.target.onerror = null;
                 e.target.src = "https://placehold.co/400x500?text=Forever+Product";
+                setImageLoaded(true);
               }}
               className={`h-full w-full object-contain mix-blend-multiply transition-all duration-500 ease-out ${
+                imageLoaded ? "opacity-100" : "opacity-0"
+              } ${
                 !inStock
                   ? "grayscale-[50%] opacity-50"
                   : imageList.length > 1

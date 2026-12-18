@@ -20,6 +20,14 @@ const Home = () => {
   // 1. FULL-WIDTH FASHION & LIFESTYLE HERO BANNER SLIDES
   // ========================================================
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
+  const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
+
+  const handleHeroMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+    setHeroTilt({ x, y });
+  };
 
   const heroSlides = [
     {
@@ -304,7 +312,11 @@ const Home = () => {
       {/* =========================================================
           1. FULL-WIDTH FASHION HERO BANNER
       ========================================================= */}
-      <section className="w-full relative overflow-hidden bg-slate-950 shadow-2xl border-b border-slate-800">
+      <section
+        onMouseMove={handleHeroMouseMove}
+        onMouseLeave={() => setHeroTilt({ x: 0, y: 0 })}
+        className="w-full relative overflow-hidden bg-slate-950 shadow-2xl border-b border-slate-800"
+      >
         {heroSlides.map((slide, index) => {
           const isActive = index === currentHeroSlide;
           if (!isActive) return null;
@@ -314,12 +326,15 @@ const Home = () => {
               className={`relative w-full bg-gradient-to-br ${slide.bgGradient} text-white min-h-[340px] sm:min-h-[440px] md:min-h-[520px] flex flex-col sm:flex-row items-center justify-between p-6 sm:p-12 md:p-16 lg:p-20 gap-8 animate-fade-in max-w-[1600px] mx-auto`}
             >
               {/* Decorative ambient background glows */}
-              <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+              <div
+                className="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-400/15 rounded-full blur-3xl pointer-events-none animate-float-slow"
+                style={{ animationDelay: "1.5s" }}
+              />
 
               {/* Left Content */}
               <div className="w-full sm:max-w-xl md:max-w-2xl z-10 space-y-3.5 sm:space-y-5 text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
+                <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap animate-hero-reveal">
                   <span className="text-[11px] sm:text-xs font-black tracking-[0.2em] text-slate-300 uppercase">
                     {slide.brand}
                   </span>
@@ -331,11 +346,17 @@ const Home = () => {
                   </span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08]">
+                <h1
+                  className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.08] animate-hero-reveal"
+                  style={{ animationDelay: "80ms" }}
+                >
                   {slide.title}
                 </h1>
 
-                <div className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#fde047] tracking-tight">
+                <div
+                  className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#fde047] tracking-tight animate-hero-reveal"
+                  style={{ animationDelay: "140ms" }}
+                >
                   {slide.price}
                 </div>
 
@@ -392,9 +413,14 @@ const Home = () => {
                 </p>
               </div>
 
-              {/* Right Image Container (Tablet & Desktop) */}
+              {/* Right Image Container (Tablet & Desktop) with subtle parallax */}
               <div className="hidden sm:flex relative items-center justify-center flex-1 max-w-md lg:max-w-xl h-full">
-                <div className="relative group w-full aspect-[4/3] rounded-3xl overflow-hidden border border-white/20 shadow-2xl">
+                <div
+                  style={{
+                    transform: `translate3d(${heroTilt.x}px, ${heroTilt.y}px, 0)`,
+                  }}
+                  className="relative group w-full aspect-[4/3] rounded-3xl overflow-hidden border border-white/20 shadow-2xl transition-transform duration-300 ease-out"
+                >
                   <img
                     src={slide.image}
                     alt={slide.title}
@@ -406,7 +432,7 @@ const Home = () => {
                     className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute top-4 right-4 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 text-xs font-black px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
+                  <div className="absolute top-4 right-4 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 text-xs font-black px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 animate-float-slow">
                     <span>★</span>
                     <span>Forever ASSURED</span>
                   </div>

@@ -725,25 +725,31 @@ const Navbar = () => {
 
             {/* Cart */}
             <Link
+              id="navbar-cart-icon"
               to="/cart"
-              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg sm:rounded-xl
+              className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg sm:rounded-xl
                 hover:bg-blue-50 text-gray-800 font-bold text-xs sm:text-sm
                 transition-all relative active:scale-95
-                border border-transparent hover:border-blue-100"
+                border ${
+                  location.pathname === "/cart"
+                    ? "bg-blue-50 border-blue-200 text-[#2874f0]"
+                    : "border-transparent hover:border-blue-100"
+                }`}
               aria-label="Shopping Cart"
             >
               <div className="relative">
                 <CartIcon className="w-5 h-5 text-[#2874f0]" />
                 {cartCount > 0 && (
                   <span
+                    key={cartCount}
                     className="absolute -top-2 -right-2.5 text-white text-[8px] sm:text-[9px] font-black
-                      w-4 h-4 rounded-full flex items-center justify-center animate-[bounceIn_0.3s]"
+                      min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center animate-badge-pop"
                     style={{
                       background: "linear-gradient(135deg,#1d4ed8,#3b82f6)",
                       boxShadow: "0 2px 6px rgba(29,78,216,0.4)",
                     }}
                   >
-                    {cartCount}
+                    {cartCount > 99 ? "99+" : cartCount}
                   </span>
                 )}
               </div>

@@ -1,8 +1,9 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { ShopContext, formatProductImage } from "../context/ShopContext";
 import { products as initialProducts } from "../assets/assets";
 import RelatedProducts from "../components/RelatedProducts";
+import { animateFlyToCart } from "../components/flyToCart";
 import { toast } from "react-toastify";
 
 const DEFAULT_REVIEWS = [
@@ -63,6 +64,7 @@ const Product = () => {
   // Size Guide Modal & Cart Feedback States
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const mainImageRef = useRef(null);
 
   // =========================================
   // ADMIN STOCK OVERRIDES LIVE SYNC
@@ -396,6 +398,9 @@ const Product = () => {
     if (success) {
       setSizeError(false);
       setAddedFeedback(true);
+      if (image) {
+        animateFlyToCart(mainImageRef.current, formatProductImage(image, backendUrl));
+      }
       setTimeout(() => setAddedFeedback(false), 1800);
     }
     return success;
@@ -529,6 +534,7 @@ const Product = () => {
 
             {/* MAIN IMAGE SHOWCASE WITH INTERACTIVE ZOOM */}
             <div
+              ref={mainImageRef}
               onMouseEnter={() => image && setIsZooming(true)}
               onMouseLeave={() => setIsZooming(false)}
               onMouseMove={handleImageMouseMove}
@@ -618,13 +624,14 @@ const Product = () => {
 
               {image ? (
                 <img
+                  key={image}
                   src={formatProductImage(image, backendUrl)}
                   alt={productData.name || "Product"}
                   style={{
                     transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
                     transform: isZooming ? "scale(2.1)" : "scale(1)",
                   }}
-                  className="h-full w-full object-contain mix-blend-multiply transition-transform duration-200 ease-out select-none"
+                  className="h-full w-full object-contain mix-blend-multiply transition-transform duration-200 ease-out select-none animate-fadeIn"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = "https://placehold.co/600x600?text=Forever";
@@ -765,7 +772,7 @@ const Product = () => {
                   SIZE SELECTION
               ========================================= */}
               {productSizes.length > 0 && (
-                <div className="pt-2">
+                <div className={`pt-2 ${sizeError ? "animate-shake" : ""}`}>
                   <div className="mb-2.5 flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
                       <p className="text-xs sm:text-sm font-bold text-slate-900">

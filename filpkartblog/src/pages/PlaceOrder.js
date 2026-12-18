@@ -19,7 +19,7 @@ import {
   BankLogoBOB,
   BankLogoCanara,
 } from "../components/QRCodeModal";
-import { ShopContext } from "../context/ShopContext";
+import { ShopContext, formatProductImage } from "../context/ShopContext";
 
 // Popular UPI Apps (for Scanner & selection)
 const UPI_APPS = [
@@ -95,6 +95,7 @@ const PlaceOrder = () => {
     delivery_fee = 10,
     clearCart,
     setCartItems,
+    currency = "₹",
   } = useContext(ShopContext);
 
   const navigate = contextNavigate || routerNavigate;
@@ -153,6 +154,7 @@ const PlaceOrder = () => {
   }, []);
 
   // Payment Selection State
+  const [paymentMode, setPaymentMode] = useState("online"); // "online" | "cod"
   const [selectedUpiBank, setSelectedUpiBank] = useState("SBI");
   const [selectedUpiApp, setSelectedUpiApp] = useState("gpay");
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -169,17 +171,40 @@ const PlaceOrder = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    street: "",
-    city: "",
-    state: "",
-    zipcode: "",
-    country: "India",
-    phone: "",
+  const [formData, setFormData] = useState(() => {
+    let prefill = {
+      firstName: "",
+      lastName: "",
+      email: "",
+      apartment: "",
+      street: "",
+      city: "",
+      state: "",
+      zipcode: "",
+      country: "India",
+      phone: "",
+    };
+    try {
+      const userStr = localStorage.getItem("user");
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        const nameParts = String(user?.name || "").trim().split(/\s+/);
+        prefill.firstName = user?.firstName || nameParts[0] || "";
+        prefill.lastName = user?.lastName || nameParts.slice(1).join(" ") || "";
+        prefill.email = user?.email || "";
+        prefill.phone = user?.phone || "";
+        if (user?.address && typeof user.address === "object") {
+          prefill.street = user.address.street || "";
+          prefill.city = user.address.city || "";
+          prefill.state = user.address.state || "";
+          prefill.zipcode = user.address.zipcode || "";
+          prefill.country = user.address.country || "India";
+        }
+      }
+    } catch {}
+    return prefill;
   });
 
   const copyUpiId = () => {
@@ -197,6 +222,9 @@ const PlaceOrder = () => {
   const onChangeHandler = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
     setErrorMessage("");
     setSuccessMessage("");
   };
@@ -266,9 +294,10 @@ const PlaceOrder = () => {
   };
 
   // ======================================================
-  // VALIDATE FORM
+  // VALIDATE FORM (WITH INLINE FIELD ERRORS)
   // ======================================================
   const validateForm = () => {
+    const errors = {};
     const required = [
       "firstName",
       "lastName",
@@ -282,17 +311,28 @@ const PlaceOrder = () => {
     ];
     for (const f of required) {
       if (!String(formData[f] || "").trim()) {
-        return `Please enter your ${f.replace(/([A-Z])/g, " $1").toLowerCase()}.`;
+        errors[f] = `Please enter your ${f.replace(/([A-Z])/g, " $1").toLowerCase()}.`;
       }
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email.trim())) return "Please enter a valid email address.";
-    if (formData.phone.replace(/\D/g, "").length < 10)
-      return "Please enter a valid 10-digit phone number.";
-    if (formData.zipcode.replace(/\D/g, "").length < 4)
-      return "Please enter a valid ZIP / postal code.";
+    if (formData.email.trim() && !emailRegex.test(formData.email.trim())) {
+      errors.email = "Please enter a valid email address.";
+    }
+    const phoneDigits = formData.phone.replace(/\D/g, "");
+    if (formData.phone.trim() && (phoneDigits.length < 10 || phoneDigits.length > 15)) {
+      errors.phone = "Please enter a valid 10-digit mobile number.";
+    }
+    const zipDigits = formData.zipcode.replace(/\D/g, "");
+    if (formData.zipcode.trim() && (zipDigits.length < 4 || zipDigits.length > 10)) {
+      errors.zipcode = "Please enter a valid PIN / postal code.";
+    }
 
-    if (isMobileDevice && !selectedUpiBank) {
+    setFieldErrors(errors);
+
+    const firstErr = Object.values(errors)[0];
+    if (firstErr) return firstErr;
+
+    if (paymentMode === "online" && isMobileDevice && !selectedUpiBank) {
       return "Please select which bank you want to make payment with.";
     }
 
@@ -422,11 +462,16 @@ const PlaceOrder = () => {
     }
 
     const token = getToken();
+    const streetCombined = [formData.apartment, formData.street]
+      .map((s) => String(s || "").trim())
+      .filter(Boolean)
+      .join(", ");
+
     const address = {
       firstName: formData.firstName.trim(),
       lastName: formData.lastName.trim(),
       email: formData.email.trim(),
-      street: formData.street.trim(),
+      street: streetCombined,
       city: formData.city.trim(),
       state: formData.state.trim(),
       zipcode: formData.zipcode.trim(),
@@ -478,6 +523,7 @@ const PlaceOrder = () => {
 
       // If Laptop/PC: Scanner closes and displays verified success modal, then tracks
       setPaymentSuccessData({
+        orderId: placedResult?.order?._id,
         txnId: generatedTxnId,
         amount: orderAmount,
         method: paymentMethodLabel,
@@ -518,11 +564,128 @@ const PlaceOrder = () => {
     }
   };
 
+  // ======================================================
+  // PLACE CASH ON DELIVERY (COD) ORDER
+  // ======================================================
+  const handlePlaceCodOrder = async () => {
+    if (loading) return;
+    const valError = validateForm();
+    if (valError) {
+      setErrorMessage(valError);
+      toast.error(valError);
+      window.scrollTo({ top: 100, behavior: "smooth" });
+      return;
+    }
+
+    const token = getToken();
+    if (!token) {
+      const msg = "Please login before placing an order.";
+      setErrorMessage(msg);
+      toast.error(msg);
+      setTimeout(() => navigate("/login"), 800);
+      return;
+    }
+
+    const orderItems = getOrderItems();
+    if (orderItems.length === 0) {
+      const msg = "Your cart is empty. Please add products before placing an order.";
+      setErrorMessage(msg);
+      toast.error(msg);
+      return;
+    }
+
+    const currentAmount = getOrderAmount();
+    if (!Number.isFinite(currentAmount) || currentAmount <= 0) {
+      toast.error("Invalid order amount. Please check your cart.");
+      return;
+    }
+
+    const streetCombined = [formData.apartment, formData.street]
+      .map((s) => String(s || "").trim())
+      .filter(Boolean)
+      .join(", ");
+
+    const address = {
+      firstName: formData.firstName.trim(),
+      lastName: formData.lastName.trim(),
+      email: formData.email.trim(),
+      street: streetCombined,
+      city: formData.city.trim(),
+      state: formData.state.trim(),
+      zipcode: formData.zipcode.trim(),
+      country: formData.country.trim(),
+      phone: formData.phone.trim(),
+    };
+
+    try {
+      setLoading(true);
+      setErrorMessage("");
+      const response = await axios.post(
+        `${backendUrl}/api/order/place`,
+        {
+          items: orderItems,
+          amount: currentAmount,
+          address,
+          paymentMethod: "COD",
+          payment: false,
+        },
+        { headers: { Authorization: `Bearer ${token}`, token } }
+      );
+
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || "Failed to place COD order.");
+      }
+
+      handleClearCart();
+      const placedOrder = response.data.order;
+
+      setPaymentSuccessData({
+        orderId: placedOrder?._id,
+        txnId: `COD-${String(placedOrder?._id || Date.now()).slice(-8).toUpperCase()}`,
+        amount: currentAmount,
+        method: "COD",
+        bankOrApp: "Cash on Delivery",
+        customerName: `${formData.firstName} ${formData.lastName}`.trim(),
+        email: formData.email,
+        phone: formData.phone,
+        date: new Date().toLocaleString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
+
+      toast.success("Order placed successfully with Cash on Delivery!");
+    } catch (error) {
+      console.error("COD Order Error:", error);
+      if (error.response) {
+        const isAuth = handleAuthError(error.response.status);
+        if (!isAuth) {
+          const msg = error.response.data?.message || "Unable to place order. Please try again.";
+          setErrorMessage(msg);
+          toast.error(msg);
+        }
+      } else {
+        const msg = error.message || "Cannot connect to server. Please try again.";
+        setErrorMessage(msg);
+        toast.error(msg);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Form submit handler
   const onSubmitHandler = (e) => {
     e.preventDefault();
     if (loading) return;
-    initiatePayment();
+    if (paymentMode === "cod") {
+      handlePlaceCodOrder();
+    } else {
+      initiatePayment();
+    }
   };
 
   const isCartEmpty = getOrderItems().length === 0;
@@ -595,8 +758,11 @@ const PlaceOrder = () => {
                     autoComplete="given-name"
                     required
                     disabled={loading}
-                    className={inputClass}
+                    className={`${inputClass} ${fieldErrors.firstName ? "border-rose-400 focus:border-rose-500" : ""}`}
                   />
+                  {fieldErrors.firstName && (
+                    <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.firstName}</p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="lastName" className={labelClass}>
@@ -612,8 +778,11 @@ const PlaceOrder = () => {
                     autoComplete="family-name"
                     required
                     disabled={loading}
-                    className={inputClass}
+                    className={`${inputClass} ${fieldErrors.lastName ? "border-rose-400 focus:border-rose-500" : ""}`}
                   />
+                  {fieldErrors.lastName && (
+                    <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.lastName}</p>
+                  )}
                 </div>
               </div>
 
@@ -632,8 +801,11 @@ const PlaceOrder = () => {
                   autoComplete="email"
                   required
                   disabled={loading}
-                  className={inputClass}
+                  className={`${inputClass} ${fieldErrors.email ? "border-rose-400 focus:border-rose-500" : ""}`}
                 />
+                {fieldErrors.email && (
+                  <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.email}</p>
+                )}
               </div>
 
               {/* Phone */}
@@ -652,6 +824,27 @@ const PlaceOrder = () => {
                   autoComplete="tel"
                   required
                   disabled={loading}
+                  className={`${inputClass} ${fieldErrors.phone ? "border-rose-400 focus:border-rose-500" : ""}`}
+                />
+                {fieldErrors.phone && (
+                  <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.phone}</p>
+                )}
+              </div>
+
+              {/* Apartment / Flat / House Number */}
+              <div>
+                <label htmlFor="apartment" className={labelClass}>
+                  Apartment / Flat / House No. (Optional)
+                </label>
+                <input
+                  id="apartment"
+                  name="apartment"
+                  type="text"
+                  value={formData.apartment}
+                  onChange={onChangeHandler}
+                  placeholder="Flat 402, Sunrise Residency"
+                  autoComplete="address-line2"
+                  disabled={loading}
                   className={inputClass}
                 />
               </div>
@@ -667,12 +860,15 @@ const PlaceOrder = () => {
                   type="text"
                   value={formData.street}
                   onChange={onChangeHandler}
-                  placeholder="House no., street, area"
+                  placeholder="Street, landmark, area"
                   autoComplete="street-address"
                   required
                   disabled={loading}
-                  className={inputClass}
+                  className={`${inputClass} ${fieldErrors.street ? "border-rose-400 focus:border-rose-500" : ""}`}
                 />
+                {fieldErrors.street && (
+                  <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.street}</p>
+                )}
               </div>
 
               {/* City & State */}
@@ -691,8 +887,11 @@ const PlaceOrder = () => {
                     autoComplete="address-level2"
                     required
                     disabled={loading}
-                    className={inputClass}
+                    className={`${inputClass} ${fieldErrors.city ? "border-rose-400 focus:border-rose-500" : ""}`}
                   />
+                  {fieldErrors.city && (
+                    <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.city}</p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="state" className={labelClass}>
@@ -708,8 +907,11 @@ const PlaceOrder = () => {
                     autoComplete="address-level1"
                     required
                     disabled={loading}
-                    className={inputClass}
+                    className={`${inputClass} ${fieldErrors.state ? "border-rose-400 focus:border-rose-500" : ""}`}
                   />
+                  {fieldErrors.state && (
+                    <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.state}</p>
+                  )}
                 </div>
               </div>
 
@@ -730,8 +932,11 @@ const PlaceOrder = () => {
                     autoComplete="postal-code"
                     required
                     disabled={loading}
-                    className={inputClass}
+                    className={`${inputClass} ${fieldErrors.zipcode ? "border-rose-400 focus:border-rose-500" : ""}`}
                   />
+                  {fieldErrors.zipcode && (
+                    <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.zipcode}</p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="country" className={labelClass}>
@@ -747,8 +952,11 @@ const PlaceOrder = () => {
                     autoComplete="country-name"
                     required
                     disabled={loading}
-                    className={inputClass}
+                    className={`${inputClass} ${fieldErrors.country ? "border-rose-400 focus:border-rose-500" : ""}`}
                   />
+                  {fieldErrors.country && (
+                    <p className="mt-1 text-[11px] font-semibold text-rose-600">{fieldErrors.country}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -759,22 +967,60 @@ const PlaceOrder = () => {
           ============================================== */}
           <div className="space-y-5 sm:space-y-6 lg:pt-12">
             {/* Order Summary */}
-            <div className="rounded-2xl border border-sky-100 bg-white p-3.5 sm:p-7 shadow-sm">
-              <div className="mb-4 sm:mb-5 text-lg sm:text-xl">
+            <div className="rounded-2xl border border-sky-100 bg-white p-3.5 sm:p-7 shadow-sm space-y-4">
+              <div className="text-lg sm:text-xl">
                 <Title text1="ORDER" text2="SUMMARY" />
               </div>
+
+              {getOrderItems().length > 0 && (
+                <div className="divide-y divide-slate-100 max-h-56 overflow-y-auto pr-1">
+                  {getOrderItems().map((item) => {
+                    const imgSrc = formatProductImage(item.image?.[0], backendUrl);
+                    return (
+                      <div
+                        key={`${item._id}-${item.size}`}
+                        className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <img
+                            src={imgSrc}
+                            alt={item.name}
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = "https://placehold.co/100x100?text=Forever";
+                            }}
+                            className="w-11 h-12 rounded-lg object-cover bg-slate-50 border border-slate-100 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-800 truncate">{item.name}</p>
+                            <p className="text-[11px] text-slate-500">
+                              Size: <span className="font-semibold text-slate-700">{item.size}</span> · Qty:{" "}
+                              <span className="font-semibold text-slate-700">{item.quantity}</span>
+                            </p>
+                          </div>
+                        </div>
+                        <span className="font-bold text-slate-900 shrink-0">
+                          {currency}
+                          {(Number(item.price) * Number(item.quantity)).toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
               <CartTotal />
             </div>
 
             {/* PAYMENT CARD */}
             <div className="rounded-2xl border border-sky-100 bg-white p-3.5 sm:p-7 shadow-sm">
-              <div className="mb-5 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between gap-2 flex-wrap">
                 <div className="text-lg sm:text-xl">
-                  <Title text1="ONLINE" text2="PAYMENT" />
+                  <Title text1="PAYMENT" text2="METHOD" />
                 </div>
 
-                {/* Device Mode Switcher */}
-                {!paymentSuccessData && (
+                {/* Device Mode Switcher (Online only) */}
+                {!paymentSuccessData && paymentMode === "online" && (
                   <button
                     type="button"
                     onClick={() => setIsMobileDevice((prev) => !prev)}
@@ -786,6 +1032,38 @@ const PlaceOrder = () => {
                   </button>
                 )}
               </div>
+
+              {/* Payment Mode Tabs: Online UPI vs Cash on Delivery */}
+              {!paymentSuccessData && (
+                <div className="grid grid-cols-2 gap-2.5 mb-5">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMode("online")}
+                    disabled={loading}
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition cursor-pointer ${
+                      paymentMode === "online"
+                        ? "border-sky-600 bg-sky-50 text-sky-800 shadow-2xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-sky-200"
+                    }`}
+                  >
+                    <RadioDot active={paymentMode === "online"} />
+                    <span>Online UPI / QR</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMode("cod")}
+                    disabled={loading}
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 text-xs font-bold transition cursor-pointer ${
+                      paymentMode === "cod"
+                        ? "border-emerald-600 bg-emerald-50 text-emerald-800 shadow-2xs"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-emerald-200"
+                    }`}
+                  >
+                    <RadioDot active={paymentMode === "cod"} />
+                    <span>Cash on Delivery</span>
+                  </button>
+                </div>
+              )}
 
               {/* SUCCESS STATE */}
               {paymentSuccessData ? (
@@ -847,6 +1125,30 @@ const PlaceOrder = () => {
                       Continue Shopping
                     </button>
                   </div>
+                </div>
+              ) : paymentMode === "cod" ? (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 space-y-2">
+                    <p className="font-black text-sm flex items-center gap-2">
+                      <span>💵</span> Cash on Delivery (COD)
+                    </p>
+                    <p className="text-emerald-800 leading-relaxed">
+                      Pay in cash or via UPI at your doorstep when your order arrives. No advance payment required.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handlePlaceCodOrder}
+                    disabled={loading || isCartEmpty}
+                    className="w-full py-4 px-4 rounded-xl text-sm font-black uppercase tracking-wide text-white bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 shadow-md shadow-emerald-500/20 transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {loading ? (
+                      <span>⏳ Placing Your Order…</span>
+                    ) : (
+                      <span>✓ PLACE COD ORDER · {currency}{formattedOrderAmount}</span>
+                    )}
+                  </button>
                 </div>
               ) : (
                 <div className="space-y-4">

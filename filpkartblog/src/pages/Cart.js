@@ -53,6 +53,7 @@ const Cart = () => {
     }
   });
   const [couponMessage, setCouponMessage] = useState({ type: "", text: "" });
+  const [removingKey, setRemovingKey] = useState(null);
 
   // Prepare cart data
   useEffect(() => {
@@ -119,10 +120,15 @@ const Cart = () => {
     updateQuantity(productId, size, newQty);
   };
 
-  // Remove item
+  // Remove item with smooth exit animation
   const handleRemoveItem = (productId, size, productName) => {
-    updateQuantity(productId, size, 0);
-    toast.info(`Removed ${productName || "item"} from cart`);
+    const itemKey = `${productId}-${size}`;
+    setRemovingKey(itemKey);
+    setTimeout(() => {
+      updateQuantity(productId, size, 0);
+      setRemovingKey(null);
+      toast.info(`Removed ${productName || "item"} from cart`);
+    }, 220);
   };
 
   // Apply coupon
@@ -207,21 +213,30 @@ const Cart = () => {
 
       {/* Empty Cart */}
       {cartData.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-14 sm:py-20 text-center bg-white rounded-3xl border border-sky-100 p-8 shadow-xs">
-          <div className="mb-4 text-5xl sm:text-6xl animate-bounce">🛒</div>
+        <div className="flex flex-col items-center justify-center py-14 sm:py-20 text-center bg-white rounded-3xl border border-sky-100 p-8 shadow-xs animate-fade-in">
+          <div className="mb-5 w-20 h-20 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2874f0] shadow-xs animate-float-slow">
+            <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.75"
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
+              />
+            </svg>
+          </div>
 
-          <h2 className="text-lg sm:text-xl font-bold text-gray-800">
-            Your cart is empty
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            Your bag is waiting
           </h2>
 
-          <p className="mt-1.5 text-xs sm:text-sm text-gray-500 max-w-xs">
-            Looks like you haven't added anything to your cart yet. Discover trending products today!
+          <p className="mt-2 text-xs sm:text-sm text-slate-500 max-w-sm leading-relaxed">
+            Looks like you haven&apos;t added anything to your bag yet. Explore our latest fashion drops and trending essentials.
           </p>
 
           <button
             type="button"
             onClick={() => navigate("/collection")}
-            className="mt-6 rounded-xl bg-gradient-to-r from-[#2874f0] to-blue-600 px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-600 hover:to-blue-700 active:scale-95 cursor-pointer"
+            className="mt-6 rounded-xl bg-gradient-to-r from-[#2874f0] to-blue-600 px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-blue-500/20 transition hover:from-blue-600 hover:to-blue-700 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
           >
             CONTINUE SHOPPING
           </button>
@@ -230,7 +245,7 @@ const Cart = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: Cart Items List */}
           <div className="lg:col-span-8 bg-white rounded-2xl sm:rounded-3xl border border-sky-100 shadow-xs divide-y divide-gray-100 overflow-hidden">
-            {cartData.map((item) => {
+            {cartData.map((item, idx) => {
               const productData = productPool.find(
                 (product) => String(product._id || product.id) === String(item._id)
               );
@@ -239,6 +254,8 @@ const Cart = () => {
                 return null;
               }
 
+              const itemKey = `${item._id}-${item.size}`;
+              const isRemoving = removingKey === itemKey;
               const rawImg = Array.isArray(productData.image)
                 ? productData.image[0]
                 : productData.image;
@@ -248,8 +265,11 @@ const Cart = () => {
 
               return (
                 <div
-                  key={`${item._id}-${item.size}`}
-                  className="p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 hover:bg-sky-50/20 transition-colors"
+                  key={itemKey}
+                  style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
+                  className={`p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 hover:bg-sky-50/20 transition-colors ${
+                    isRemoving ? "animate-cart-exit" : "animate-cart-enter"
+                  }`}
                 >
                   {/* Product Information */}
                   <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">

@@ -59,10 +59,12 @@ const PaymentSuccessModal = ({ data, onClose, onGoToOrders, onContinueShopping, 
           </div>
 
           <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            Payment Successful!
+            ORDER PLACED SUCCESSFULLY
           </h3>
           <p className="text-emerald-100 text-[11px] sm:text-xs mt-1 font-medium">
-            UPI PIN verified. Order confirmed &amp; moving directly to tracking.
+            {data?.method === "COD"
+              ? "Your Cash on Delivery order is confirmed and ready for dispatch."
+              : "Payment verified. Order confirmed & moving directly to tracking."}
           </p>
         </div>
 
@@ -83,8 +85,17 @@ const PaymentSuccessModal = ({ data, onClose, onGoToOrders, onContinueShopping, 
             </div>
           </div>
 
-          {/* Transaction Summary Card */}
+          {/* Transaction & Order Summary Card */}
           <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-2.5 text-xs">
+            {data?.orderId && (
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200/70">
+                <span className="text-slate-500 font-medium">Order ID</span>
+                <span className="font-mono font-bold text-slate-900 text-[11px]">
+                  #{String(data.orderId).slice(-10).toUpperCase()}
+                </span>
+              </div>
+            )}
+
             <div className="flex items-center justify-between pb-2 border-b border-slate-200/70">
               <span className="text-slate-500 font-medium">Transaction ID</span>
               <div className="flex items-center gap-1.5">
@@ -121,7 +132,7 @@ const PaymentSuccessModal = ({ data, onClose, onGoToOrders, onContinueShopping, 
             <div className="flex items-center justify-between pt-1 border-t border-slate-200/70">
               <span className="text-slate-500 font-medium">Payment Status</span>
               <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">
-                ✓ VERIFIED &amp; PAID
+                {data?.method === "COD" ? "✓ CASH ON DELIVERY" : "✓ VERIFIED & PAID"}
               </span>
             </div>
           </div>
@@ -147,7 +158,7 @@ const PaymentSuccessModal = ({ data, onClose, onGoToOrders, onContinueShopping, 
               onClick={onGoToOrders}
               className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-sm shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>🚚 Track Order Directly →</span>
+              <span>📦 View My Orders →</span>
             </button>
             <button
               type="button"

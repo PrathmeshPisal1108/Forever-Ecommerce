@@ -87,6 +87,105 @@ body {
   animation: pageFadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Premium E-Commerce Micro-Animations */
+@keyframes heroRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(0.7);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cartItemEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cartItemExit {
+  to {
+    opacity: 0;
+    transform: translateX(24px) scale(0.97);
+  }
+}
+
+@keyframes shakeX {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-5px);
+  }
+  40%, 80% {
+    transform: translateX(5px);
+  }
+}
+
+.animate-hero-reveal {
+  animation: heroRevealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.animate-badge-pop {
+  animation: badgePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-cart-enter {
+  animation: cartItemEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-cart-exit {
+  animation: cartItemExit 0.24s ease-out forwards;
+}
+
+.animate-shake {
+  animation: shakeX 0.35s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-reveal,
+  .animate-float-slow,
+  .animate-badge-pop,
+  .animate-cart-enter,
+  .animate-cart-exit,
+  .animate-shake,
+  .page-transition {
+    animation: none !important;
+  }
+}
+
 /* Custom Modern Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
