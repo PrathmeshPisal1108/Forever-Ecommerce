@@ -648,6 +648,9 @@ const Collection = () => {
       case "newest":
         result.sort((a, b) => new Date(b?.date || 0).getTime() - new Date(a?.date || 0).getTime());
         break;
+      case "name-asc":
+        result.sort((a, b) => String(a?.name || "").localeCompare(String(b?.name || "")));
+        break;
       default: // relevant
         break;
     }
@@ -1371,6 +1374,7 @@ const Collection = () => {
                     { id: "high-low", label: "Price -- High to Low" },
                     { id: "discount", label: "Discount" },
                     { id: "newest", label: "Newest First" },
+                    { id: "name-asc", label: "Name: A to Z" },
                   ].map((sort) => (
                     <button
                       key={sort.id}

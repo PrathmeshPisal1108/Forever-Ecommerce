@@ -1,10 +1,41 @@
+const mongoose = require("mongoose");
 const orderModel = require("../models/orderModel");
 const userModel = require("../models/userModel");
+const productModel = require("../models/productModel");
 const Stripe = require("stripe");
 const Razorpay = require("razorpay");
 
 const currency = "inr";
 const deliveryCharge = 10;
+
+// Calculate authoritative server-side order amount using MongoDB product records where available
+const calculateVerifiedOrderAmount = async (items) => {
+  let subtotal = 0;
+
+  for (const item of items) {
+    const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const rawId = String(item.productId || item._id || "").trim();
+    let unitPrice = Number(item.price);
+
+    if (rawId && mongoose.Types.ObjectId.isValid(rawId)) {
+      const dbProduct = await productModel.findById(rawId).lean();
+      if (dbProduct) {
+        if (dbProduct.inStock === false) {
+          throw new Error(`Product "${dbProduct.name}" is currently out of stock`);
+        }
+        unitPrice = Number(dbProduct.price);
+      }
+    }
+
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      throw new Error(`Invalid price for product: ${item.name || rawId}`);
+    }
+
+    subtotal += unitPrice * qty;
+  }
+
+  return Number((subtotal + deliveryCharge).toFixed(2));
+};
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -47,11 +78,13 @@ const placeOrder = async (req, res) => {
       });
     }
 
+    const verifiedAmount = await calculateVerifiedOrderAmount(items);
+
     const orderData = {
       userId,
       items,
       address,
-      amount: Number(amount),
+      amount: verifiedAmount,
       paymentMethod: req.body.paymentMethod || "COD",
       payment: Boolean(req.body.paymentStatus === "paid" || req.body.payment),
       date: Date.now(),

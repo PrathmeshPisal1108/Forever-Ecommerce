@@ -15,12 +15,39 @@ import appleLogo from "../assets/brand-logos/apple.svg";
 import sonyLogo from "../assets/brand-logos/sony.svg";
 
 const Home = () => {
-  const { deletedProducts } = useContext(ShopContext);
+  const { deletedProducts, products, currency, backendUrl } = useContext(ShopContext);
   // ========================================================
   // 1. FULL-WIDTH FASHION & LIFESTYLE HERO BANNER SLIDES
   // ========================================================
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
+  const [selectedShowcaseIdx, setSelectedShowcaseIdx] = useState(0);
+  const [scrollJourneyY, setScrollJourneyY] = useState(0);
+
+  const showcaseProducts = useMemo(() => {
+    const deletedIdSet = new Set((deletedProducts?.ids || []).map(String));
+    const pool = Array.isArray(products) ? products : [];
+    const fashionPool = pool.filter((item) => {
+      const id = String(item?._id || item?.id || "");
+      if (!id || deletedIdSet.has(id)) return false;
+      const cat = String(item?.category || "").toLowerCase();
+      return ["men", "women", "kids", "fashion"].includes(cat) && item?.image;
+    });
+    const source = fashionPool.length >= 4 ? fashionPool : pool.filter((p) => p?.image);
+    return source.slice(0, 4);
+  }, [products, deletedProducts]);
+
+  const activeShowcase = showcaseProducts[selectedShowcaseIdx] || showcaseProducts[0] || null;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const onScroll = () => {
+      setScrollJourneyY(Math.min(28, window.scrollY * 0.05));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleHeroMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -486,6 +513,119 @@ const Home = () => {
 
       {/* Main Container */}
       <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 md:px-8 lg:px-12 py-6 sm:py-10 space-y-8 sm:space-y-14">
+        {/* =========================================================
+            1B. INTERACTIVE 2.5D PRODUCT SHOWCASE & SCROLL JOURNEY
+        ========================================================= */}
+        {activeShowcase && (
+          <section
+            aria-label="Featured 2.5D Product Showcase"
+            className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-7 lg:p-9 shadow-sm overflow-hidden"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+              {/* Left: 2.5D Perspective Stage */}
+              <div className="lg:col-span-6 flex flex-col items-center">
+                <div
+                  style={{
+                    perspective: "1000px",
+                    transform: `translate3d(0, ${-scrollJourneyY * 0.35}px, 0)`,
+                  }}
+                  className="relative w-full max-w-md aspect-[4/3] rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50/40 to-white border border-slate-100 p-5 flex items-center justify-center overflow-hidden shadow-inner transition-transform duration-300"
+                >
+                  <div className="absolute top-3 left-3 z-10 bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs">
+                    {activeShowcase.subCategory || activeShowcase.category || "Featured"}
+                  </div>
+                  <img
+                    key={activeShowcase._id || activeShowcase.id}
+                    src={
+                      Array.isArray(activeShowcase.image)
+                        ? activeShowcase.image[0]
+                        : activeShowcase.image
+                    }
+                    alt={activeShowcase.name}
+                    style={{
+                      transform: `rotateY(${heroTilt.x * 0.8}deg) rotateX(${-heroTilt.y * 0.6}deg) scale(1.03)`,
+                    }}
+                    className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out animate-fadeIn"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = `${backendUrl}/uploads/${activeShowcase.image?.[0] || ""}`;
+                    }}
+                  />
+                </div>
+
+                {/* Product Switcher Thumbnails */}
+                <div className="flex items-center justify-center gap-2.5 mt-4 flex-wrap">
+                  {showcaseProducts.map((item, idx) => {
+                    const thumb = Array.isArray(item.image) ? item.image[0] : item.image;
+                    const isSelected = idx === selectedShowcaseIdx;
+                    return (
+                      <button
+                        key={item._id || item.id || idx}
+                        type="button"
+                        onClick={() => setSelectedShowcaseIdx(idx)}
+                        className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl p-1.5 border-2 bg-slate-50 transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-blue-600 ring-2 ring-blue-100 scale-105 shadow-sm"
+                            : "border-slate-200 hover:border-blue-300 opacity-75 hover:opacity-100"
+                        }`}
+                        aria-label={`Preview ${item.name}`}
+                      >
+                        <img
+                          src={thumb}
+                          alt={item.name}
+                          className="w-full h-full object-contain mix-blend-multiply"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right: Live Selected Product Details */}
+              <div className="lg:col-span-6 space-y-4 text-center lg:text-left">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-blue-600 bg-blue-50 border border-blue-100 px-3 py-1 rounded-full">
+                  ✨ Interactive Spotlight
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
+                  {activeShowcase.name}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-2 max-w-xl mx-auto lg:mx-0">
+                  {activeShowcase.description ||
+                    "Crafted from the live FOREVER catalog for everyday comfort and timeless style."}
+                </p>
+
+                <div className="flex items-baseline justify-center lg:justify-start gap-3">
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900">
+                    {currency}
+                    {Number(activeShowcase.price || 0).toLocaleString("en-IN")}
+                  </span>
+                  {Array.isArray(activeShowcase.sizes) && activeShowcase.sizes.length > 0 && (
+                    <span className="text-xs font-semibold text-slate-500">
+                      Sizes: {activeShowcase.sizes.slice(0, 5).join(", ")}
+                    </span>
+                  )}
+                </div>
+
+                <div className="pt-2 flex items-center justify-center lg:justify-start gap-3 flex-wrap">
+                  <Link
+                    to={`/product/${activeShowcase._id || activeShowcase.id}`}
+                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md shadow-blue-600/20 hover:-translate-y-0.5 active:scale-95 transition-all"
+                  >
+                    <span>View Product</span>
+                    <span>→</span>
+                  </Link>
+                  <Link
+                    to="/collection"
+                    className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm px-6 py-3 rounded-xl transition-all"
+                  >
+                    <span>Explore Collection</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* =========================================================
             2. SHOP MEN, WOMEN AND KIDS CATEGORY SECTIONS
         ========================================================= */}

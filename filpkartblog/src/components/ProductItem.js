@@ -24,7 +24,22 @@ const ProductItem = ({
   const [isLiked, setIsLiked] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0 });
   const imgContainerRef = useRef(null);
+
+  const handleCardMouseMove = (e) => {
+    if (
+      typeof window === "undefined" ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setCardTilt({ rx: -py * 4, ry: px * 4 });
+  };
 
   const sizeList = useMemo(() => {
     const direct = normalizeProductSizes(sizes);
@@ -121,6 +136,14 @@ const ProductItem = ({
     <Link
       to={`/product/${id}`}
       onClick={handleProductClick}
+      onMouseMove={handleCardMouseMove}
+      onMouseLeave={() => setCardTilt({ rx: 0, ry: 0 })}
+      style={{
+        transform:
+          cardTilt.rx !== 0 || cardTilt.ry !== 0
+            ? `perspective(900px) rotateX(${cardTilt.rx}deg) rotateY(${cardTilt.ry}deg)`
+            : undefined,
+      }}
       className={`group relative flex flex-col justify-between h-full bg-white rounded-2xl border transition-all duration-300 ease-out cursor-pointer overflow-hidden select-none ${
         !inStock
           ? "border-slate-200 bg-slate-50/60 shadow-xs"

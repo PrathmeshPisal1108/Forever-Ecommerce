@@ -463,8 +463,9 @@ const Cart = () => {
               <div className="mt-5 sm:mt-6 space-y-2.5">
                 <button
                   type="button"
+                  disabled={cartData.length === 0 || subtotal <= 0}
                   onClick={() => navigate("/place-order")}
-                  className="w-full rounded-xl bg-gradient-to-r from-[#2874f0] to-blue-600 px-6 py-3.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-md shadow-blue-500/25 transition duration-200 hover:from-blue-600 hover:to-blue-700 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full rounded-xl bg-gradient-to-r from-[#2874f0] to-blue-600 px-6 py-3.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-md shadow-blue-500/25 transition duration-200 hover:from-blue-600 hover:to-blue-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
                 >
                   <span>PROCEED TO CHECKOUT</span>
                   <span>→</span>
