@@ -11,6 +11,7 @@ const AppLoader = ({ onComplete }) => {
   const loaderRef = useRef(null);
   const videoRef = useRef(null);
   const completedRef = useRef(false);
+  const sampledMidRef = useRef(false);
   const exitTimerRef = useRef(null);
   const fadeTimerRef = useRef(null);
   const hardTimeoutRef = useRef(null);
@@ -97,7 +98,7 @@ const AppLoader = ({ onComplete }) => {
 
     const revealTimer = setTimeout(() => {
       setIsRevealed(true);
-    }, 120);
+    }, 100);
 
     const handleLoadedData = () => {
       sampleBackdrop();
@@ -116,6 +117,10 @@ const AppLoader = ({ onComplete }) => {
 
     const handleTimeUpdate = () => {
       if (!video) return;
+      if (!sampledMidRef.current && video.currentTime > 0.15) {
+        sampledMidRef.current = true;
+        sampleBackdrop();
+      }
       if (video.duration && isFinite(video.duration)) {
         const pct = Math.min(100, Math.round((video.currentTime / video.duration) * 100));
         setProgress(pct);
@@ -185,38 +190,9 @@ const AppLoader = ({ onComplete }) => {
       aria-live="polite"
       aria-label="Loading storefront"
     >
-      {!videoFailed ? (
-        <div className="app-loader-media">
-          <video
-            ref={videoRef}
-            className="app-loader-video"
-            src={assets.loader_video}
-            muted
-            autoPlay
-            playsInline
-            preload="auto"
-          />
-        </div>
-      ) : (
-        <div className="app-loader-fallback" aria-hidden="true" />
-      )}
+      {videoFailed && <div className="app-loader-fallback" aria-hidden="true" />}
 
-      <div className="app-loader-scrim" aria-hidden="true" />
-
-      {autoplayBlocked && !videoFailed && (
-        <button
-          type="button"
-          onClick={() => {
-            setAutoplayBlocked(false);
-            startPlayback();
-          }}
-          className="app-loader-pill app-loader-play-btn"
-        >
-          Tap to continue
-        </button>
-      )}
-
-      <div className="app-loader-ui">
+      <div className="app-loader-shell">
         <header className="app-loader-top app-loader-rv" style={{ "--d": 0 }}>
           <div className="app-loader-brand">
             {assets.logo && (
@@ -230,6 +206,33 @@ const AppLoader = ({ onComplete }) => {
           </div>
           <span className="app-loader-percent">{progress}%</span>
         </header>
+
+        <main className="app-loader-stage">
+          {!videoFailed && (
+            <video
+              ref={videoRef}
+              className="app-loader-video"
+              src={assets.loader_video}
+              muted
+              autoPlay
+              playsInline
+              preload="auto"
+            />
+          )}
+
+          {autoplayBlocked && !videoFailed && (
+            <button
+              type="button"
+              onClick={() => {
+                setAutoplayBlocked(false);
+                startPlayback();
+              }}
+              className="app-loader-pill app-loader-play-btn"
+            >
+              Tap to continue
+            </button>
+          )}
+        </main>
 
         <footer className="app-loader-bottom app-loader-rv" style={{ "--d": 1 }}>
           <div className="app-loader-progress-track">

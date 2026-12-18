@@ -5,8 +5,8 @@
   --loader-line: rgba(248, 250, 252, 0.16);
   --loader-accent: var(--theme-primary, #2563eb);
   --loader-accent-2: var(--theme-accent, #f59e0b);
-  --loader-pill-bg: rgba(15, 23, 42, 0.65);
-  --loader-pill-hover: rgba(15, 23, 42, 0.85);
+  --loader-pill-bg: rgba(15, 23, 42, 0.72);
+  --loader-pill-hover: rgba(15, 23, 42, 0.9);
   --loader-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: fixed;
@@ -17,21 +17,23 @@
   height: 100svh;
   height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   isolation: isolate;
   background: var(--loader-bg);
   color: var(--loader-ink);
   font-family: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   opacity: 1;
   transform: scale(1);
-  transition: opacity 0.55s var(--loader-ease), transform 0.55s var(--loader-ease);
+  transition: opacity 0.55s var(--loader-ease), transform 0.55s var(--loader-ease), background-color 0.35s ease;
 }
 
 .app-loader[data-tone="light"] {
   --loader-ink: #0f172a;
   --loader-ink-muted: rgba(15, 23, 42, 0.68);
   --loader-line: rgba(15, 23, 42, 0.14);
-  --loader-pill-bg: rgba(255, 255, 255, 0.72);
-  --loader-pill-hover: rgba(255, 255, 255, 0.92);
+  --loader-pill-bg: rgba(255, 255, 255, 0.78);
+  --loader-pill-hover: rgba(255, 255, 255, 0.96);
 }
 
 .app-loader.is-exiting {
@@ -40,32 +42,11 @@
   pointer-events: none;
 }
 
-/* Responsive video container */
-.app-loader-media {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--loader-bg);
-  overflow: hidden;
-}
-
-.app-loader-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  pointer-events: none;
-  display: block;
-}
-
 /* Fallback background if video fails */
 .app-loader-fallback {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   background:
     radial-gradient(circle at 30% 25%, rgba(37, 99, 235, 0.24), transparent 55%),
     radial-gradient(circle at 75% 75%, rgba(245, 158, 11, 0.16), transparent 50%),
@@ -84,48 +65,32 @@
   }
 }
 
-/* Subtle top/bottom legibility scrims */
-.app-loader-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.52) 0%, transparent 22%),
-    linear-gradient(0deg, rgba(15, 23, 42, 0.64) 0%, transparent 30%);
-}
-
-.app-loader[data-tone="light"] .app-loader-scrim {
-  background:
-    linear-gradient(180deg, rgba(244, 247, 251, 0.68) 0%, transparent 22%),
-    linear-gradient(0deg, rgba(244, 247, 251, 0.78) 0%, transparent 30%);
-}
-
-/* Foreground UI shell */
-.app-loader-ui {
+/* Unified responsive shell: header + centered media stage + footer */
+.app-loader-shell {
   position: relative;
-  z-index: 3;
+  z-index: 1;
   width: 100%;
   height: 100%;
   max-width: 1440px;
   margin: 0 auto;
   padding:
-    calc(20px + env(safe-area-inset-top, 0px))
+    calc(18px + env(safe-area-inset-top, 0px))
     calc(28px + env(safe-area-inset-right, 0px))
-    calc(24px + env(safe-area-inset-bottom, 0px))
+    calc(22px + env(safe-area-inset-bottom, 0px))
     calc(28px + env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 12px;
   box-sizing: border-box;
 }
 
 .app-loader-rv {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   transition:
-    opacity 0.65s var(--loader-ease) calc(var(--d, 0) * 80ms),
-    transform 0.65s var(--loader-ease) calc(var(--d, 0) * 80ms);
+    opacity 0.6s var(--loader-ease) calc(var(--d, 0) * 80ms),
+    transform 0.6s var(--loader-ease) calc(var(--d, 0) * 80ms);
 }
 
 .app-loader.is-revealed .app-loader-rv {
@@ -135,48 +100,73 @@
 
 /* Top header */
 .app-loader-top {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .app-loader-brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .app-loader-logo {
-  height: clamp(24px, 3vw, 34px);
+  height: clamp(22px, 3vw, 32px);
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.18));
+  flex-shrink: 0;
 }
 
 .app-loader[data-tone="dark"] .app-loader-logo {
-  filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
+  filter: brightness(0) invert(1);
 }
 
 .app-loader-badge {
-  font-size: 10px;
+  font-size: clamp(9px, 1vw, 10px);
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--loader-line);
   color: var(--loader-ink-muted);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  white-space: nowrap;
 }
 
 .app-loader-percent {
   font-variant-numeric: tabular-nums;
   font-size: clamp(12px, 1.4vw, 14px);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--loader-ink);
+  flex-shrink: 0;
+}
+
+/* Centered video stage — never crops on phone, tablet, or desktop */
+.app-loader-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.app-loader-video {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  display: block;
 }
 
 /* Autoplay fallback button */
@@ -185,7 +175,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  z-index: 5;
+  z-index: 3;
 }
 
 .app-loader-pill {
@@ -199,13 +189,14 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--loader-line);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--loader-ink);
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.2s var(--loader-ease), transform 0.2s var(--loader-ease);
 }
 
@@ -216,10 +207,11 @@
 
 /* Bottom progress & status */
 .app-loader-bottom {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 14px;
+  gap: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--loader-line);
 }
 
@@ -267,13 +259,13 @@
 .app-loader-status {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .app-loader-status-title {
   font-size: clamp(10px, 1.2vw, 11px);
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--loader-ink);
 }
@@ -286,35 +278,54 @@
   color: var(--loader-ink-muted);
 }
 
-/* Tablet & Mobile responsiveness */
-@media (max-width: 768px) {
-  .app-loader-ui {
+/* Tablet */
+@media (max-width: 1024px) {
+  .app-loader-shell {
     padding:
       calc(16px + env(safe-area-inset-top, 0px))
+      calc(22px + env(safe-area-inset-right, 0px))
+      calc(20px + env(safe-area-inset-bottom, 0px))
+      calc(22px + env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  .app-loader-shell {
+    padding:
+      calc(14px + env(safe-area-inset-top, 0px))
       calc(16px + env(safe-area-inset-right, 0px))
-      calc(18px + env(safe-area-inset-bottom, 0px))
+      calc(16px + env(safe-area-inset-bottom, 0px))
       calc(16px + env(safe-area-inset-left, 0px));
+    gap: 10px;
   }
 
   .app-loader-badge {
     font-size: 9px;
     padding: 3px 8px;
-  }
-
-  .app-loader-video {
-    object-fit: cover;
-    object-position: center;
-  }
-}
-
-@media (max-width: 480px) and (orientation: portrait) {
-  .app-loader-brand {
-    gap: 8px;
+    letter-spacing: 0.12em;
   }
 
   .app-loader-bottom {
-    gap: 10px;
+    gap: 8px;
     padding-top: 10px;
+  }
+}
+
+/* Short landscape phones */
+@media (max-height: 480px) and (orientation: landscape) {
+  .app-loader-shell {
+    padding:
+      calc(10px + env(safe-area-inset-top, 0px))
+      calc(18px + env(safe-area-inset-right, 0px))
+      calc(10px + env(safe-area-inset-bottom, 0px))
+      calc(18px + env(safe-area-inset-left, 0px));
+    gap: 6px;
+  }
+
+  .app-loader-bottom {
+    padding-top: 8px;
+    gap: 6px;
   }
 }
 
