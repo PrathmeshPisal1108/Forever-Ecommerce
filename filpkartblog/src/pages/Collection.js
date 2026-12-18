@@ -1523,24 +1523,29 @@ const Collection = () => {
                 }`}
               >
                 {paginatedProducts.map((item, index) => (
-                  <ProductItem
+                  <div
                     key={item._id || item.id || `collection-${index}`}
-                    id={item._id || item.id}
-                    name={item.name}
-                    image={item.image}
-                    price={item.price}
-                    originalPrice={item.originalPrice}
-                    discount={item.discount}
-                    rating={getProductRating(item)}
-                    ratingCount={item.ratingCount}
-                    category={item.category}
-                    subCategory={item.subCategory}
-                    bestseller={item.bestseller}
-                    sizes={item.sizes}
-                    // flipkartAssured={item.flipkartAssured ?? true}
-                    foreverAssured={item.foreverAssured ?? true}
-                    inStock={Boolean(item.inStock)}
-                  />
+                    style={{ animationDelay: `${Math.min((index % 12) * 35, 320)}ms` }}
+                    className="animate-cart-enter h-full"
+                  >
+                    <ProductItem
+                      id={item._id || item.id}
+                      name={item.name}
+                      image={item.image}
+                      price={item.price}
+                      originalPrice={item.originalPrice}
+                      discount={item.discount}
+                      rating={getProductRating(item)}
+                      ratingCount={item.ratingCount}
+                      category={item.category}
+                      subCategory={item.subCategory}
+                      bestseller={item.bestseller}
+                      sizes={item.sizes}
+                      // flipkartAssured={item.flipkartAssured ?? true}
+                      foreverAssured={item.foreverAssured ?? true}
+                      inStock={Boolean(item.inStock)}
+                    />
+                  </div>
                 ))}
               </div>
             ) : (

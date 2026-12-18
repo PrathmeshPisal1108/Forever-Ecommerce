@@ -513,10 +513,15 @@ const Orders = () => {
               const statusInfo = getStatusInfo(order.status);
               const orderItems = Array.isArray(order.items) ? order.items : [];
 
+              const normalized = normalizeStatus(order.status);
+              const steps = ["Order Placed", "Processing", "Shipped", "Out for Delivery", "Delivered"];
+              const activeStepIdx = steps.indexOf(normalized);
+
               return (
                 <div
                   key={order._id || orderIndex}
-                  className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-xs transition-shadow duration-200 hover:shadow-md"
+                  style={{ animationDelay: `${Math.min(orderIndex * 60, 240)}ms` }}
+                  className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-xs transition-shadow duration-200 hover:shadow-md animate-cart-enter"
                 >
                   {/* ORDER HEADER */}
                   <div className="flex flex-col gap-2 border-b border-gray-100 bg-blue-50/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -533,7 +538,7 @@ const Orders = () => {
                       <div
                         className={`rounded-full px-2.5 py-0.5 text-[11px] sm:text-xs font-bold border border-current ${statusInfo.lightColor} ${statusInfo.textColor}`}
                       >
-                        {statusInfo.label}
+                        {statusInfo.icon} {statusInfo.label}
                       </div>
 
                       <div className="text-[11px] sm:text-xs text-gray-500 font-medium">
@@ -541,6 +546,35 @@ const Orders = () => {
                       </div>
                     </div>
                   </div>
+
+                  {/* VISUAL STATUS STEPPER */}
+                  {normalized !== "Cancelled" && activeStepIdx >= 0 && (
+                    <div className="px-4 sm:px-6 py-2.5 bg-slate-50/70 border-b border-gray-100">
+                      <div className="flex items-center justify-between gap-1">
+                        {steps.map((step, sIdx) => {
+                          const done = sIdx <= activeStepIdx;
+                          return (
+                            <div key={step} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                              <div className="w-full flex items-center">
+                                <div
+                                  className={`h-1.5 flex-1 rounded-full transition-colors ${
+                                    done ? "bg-emerald-500" : "bg-slate-200"
+                                  }`}
+                                />
+                              </div>
+                              <span
+                                className={`text-[9px] sm:text-[10px] font-bold truncate max-w-full ${
+                                  done ? "text-emerald-700" : "text-slate-400"
+                                }`}
+                              >
+                                {step}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* ORDER ITEMS */}
                   <div className="divide-y divide-gray-100">
