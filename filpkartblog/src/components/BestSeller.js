@@ -2,10 +2,12 @@ import React, { useContext, useEffect, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
 import ProductItem from "./ProductItem";
 import ProductSkeleton from "./ProductSkeleton";
+import { useScrollReveal } from "./useScrollReveal";
 import { Link } from "react-router-dom";
 
 const BestSeller = () => {
   const { products, productsLoading, deletedProducts } = useContext(ShopContext);
+  const [sectionRef, isVisible] = useScrollReveal(0.06);
   const [activeCategory, setActiveCategory] = useState("All");
   const [bestSeller, setBestSeller] = useState([]);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -173,7 +175,12 @@ const BestSeller = () => {
   if (!productsLoading && (!bestSeller || bestSeller.length === 0)) return null;
 
   return (
-    <section className="my-6 sm:my-10 lg:my-12 bg-gradient-to-b from-blue-50/50 via-white to-white p-3.5 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs w-full">
+    <section
+      ref={sectionRef}
+      className={`my-6 sm:my-10 lg:my-12 bg-gradient-to-b from-blue-50/50 via-white to-white p-3.5 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs w-full transition-all duration-700 ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
+      }`}
+    >
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 sm:pb-5 border-b border-slate-100 gap-3 sm:gap-4">
         <div className="text-left w-full sm:w-auto">
@@ -228,23 +235,28 @@ const BestSeller = () => {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-5 mt-4 sm:mt-6">
           {bestSeller.map((item, index) => (
-            <ProductItem
+            <div
               key={item._id || item.id || `bestseller-${index}`}
-              id={item._id || item.id}
-              name={item.name}
-              image={item.image}
-              price={item.price}
-              originalPrice={item.originalPrice}
-              discount={item.discount}
-              rating={item.rating}
-              ratingCount={item.ratingCount}
-              category={item.category}
-              subCategory={item.subCategory}
-              bestseller={item.bestseller}
-              sizes={item.sizes}
-              inStock={item.inStock !== false}
-              flipkartAssured={item.flipkartAssured ?? true}
-            />
+              style={{ animationDelay: `${Math.min(index * 45, 320)}ms` }}
+              className="animate-cart-enter h-full"
+            >
+              <ProductItem
+                id={item._id || item.id}
+                name={item.name}
+                image={item.image}
+                price={item.price}
+                originalPrice={item.originalPrice}
+                discount={item.discount}
+                rating={item.rating}
+                ratingCount={item.ratingCount}
+                category={item.category}
+                subCategory={item.subCategory}
+                bestseller={item.bestseller}
+                sizes={item.sizes}
+                inStock={item.inStock !== false}
+                flipkartAssured={item.flipkartAssured ?? true}
+              />
+            </div>
           ))}
         </div>
       )}

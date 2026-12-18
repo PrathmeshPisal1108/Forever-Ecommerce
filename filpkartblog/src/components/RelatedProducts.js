@@ -2,10 +2,12 @@ import React, { useContext, useEffect, useState } from "react";
 import Title from "./Title";
 import { ShopContext } from "../context/ShopContext";
 import ProductItem from "./ProductItem";
+import { useScrollReveal } from "./useScrollReveal";
 
 const RelatedProducts = ({ category, subCategory, currentProductId }) => {
   const [related, setRelated] = useState([]);
   const { products } = useContext(ShopContext);
+  const [sectionRef, isVisible] = useScrollReveal(0.06);
 
   useEffect(() => {
     if (Array.isArray(products) && products.length > 0) {
@@ -64,7 +66,12 @@ const RelatedProducts = ({ category, subCategory, currentProductId }) => {
   if (!related || related.length === 0) return null;
 
   return (
-    <section className="my-6 sm:my-10 lg:my-14 bg-white p-2.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-blue-100 shadow-xs w-full">
+    <section
+      ref={sectionRef}
+      className={`my-6 sm:my-10 lg:my-14 bg-white p-2.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-blue-100 shadow-xs w-full transition-all duration-700 ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
+      }`}
+    >
       {/* Header */}
       <div className="py-1 sm:py-3 text-center">
         <Title
@@ -78,23 +85,28 @@ const RelatedProducts = ({ category, subCategory, currentProductId }) => {
       {/* Product Grid: 2 cols on mobile, 3 on tablet, 4-5 on desktop */}
       <div className="mt-3.5 sm:mt-6 grid grid-cols-2 gap-2 sm:gap-3.5 md:gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {related.map((item, index) => (
-          <ProductItem
+          <div
             key={item._id || item.id || `related-${index}`}
-            id={item._id || item.id}
-            name={item.name}
-            image={item.image}
-            price={item.price}
-            originalPrice={item.originalPrice}
-            discount={item.discount}
-            rating={item.rating}
-            ratingCount={item.ratingCount}
-            category={item.category}
-            subCategory={item.subCategory}
-            bestseller={item.bestseller}
-            sizes={item.sizes}
-            inStock={item.inStock !== false}
-            flipkartAssured={item.flipkartAssured ?? true}
-          />
+            style={{ animationDelay: `${Math.min(index * 50, 250)}ms` }}
+            className="animate-cart-enter h-full"
+          >
+            <ProductItem
+              id={item._id || item.id}
+              name={item.name}
+              image={item.image}
+              price={item.price}
+              originalPrice={item.originalPrice}
+              discount={item.discount}
+              rating={item.rating}
+              ratingCount={item.ratingCount}
+              category={item.category}
+              subCategory={item.subCategory}
+              bestseller={item.bestseller}
+              sizes={item.sizes}
+              inStock={item.inStock !== false}
+              flipkartAssured={item.flipkartAssured ?? true}
+            />
+          </div>
         ))}
       </div>
     </section>

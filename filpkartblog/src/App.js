@@ -14,6 +14,7 @@ import Orders from './pages/Orders';
 import Profile from './pages/Profile';
 import SearchBar from './components/SearchBar';
 import AppLoader from './components/AppLoader';
+import ShoppingDrawer from './components/ShoppingDrawer';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -28,14 +29,20 @@ const App = () => {
     );
   });
   const [showLoader, setShowLoader] = useState(false);
+  const [showShoppingDrawer, setShowShoppingDrawer] = useState(false);
 
   useEffect(() => {
     const handleStartLoader = () => {
       setShowLoader(true);
     };
+    const handleOpenDrawer = () => {
+      setShowShoppingDrawer(true);
+    };
     window.addEventListener("app:startLoader", handleStartLoader);
+    window.addEventListener("forever:openDrawer", handleOpenDrawer);
     return () => {
       window.removeEventListener("app:startLoader", handleStartLoader);
+      window.removeEventListener("forever:openDrawer", handleOpenDrawer);
     };
   }, []);
 
@@ -68,6 +75,10 @@ const App = () => {
       {showLoader && (
         <AppLoader onComplete={() => setShowLoader(false)} />
       )}
+      <ShoppingDrawer
+        isOpen={showShoppingDrawer}
+        onClose={() => setShowShoppingDrawer(false)}
+      />
       <ToastContainer
         position="top-right"
         autoClose={3000}
