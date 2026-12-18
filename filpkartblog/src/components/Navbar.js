@@ -723,17 +723,6 @@ const Navbar = () => {
               </div>
             </div>
 
-            {/* Quick Bag Drawer Trigger */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("forever:openDrawer"))}
-              className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50/70 hover:bg-blue-100/80 border border-blue-100 text-[#2874f0] font-bold text-xs transition-all active:scale-95 cursor-pointer"
-              title="Open Quick Bag & Outfit Builder"
-              aria-label="Open Quick Bag"
-            >
-              <span>Bag</span>
-            </button>
-
             {/* Cart */}
             <Link
               id="navbar-cart-icon"

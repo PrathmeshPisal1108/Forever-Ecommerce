@@ -3,12 +3,10 @@ import Title from "./Title";
 import { ShopContext } from "../context/ShopContext";
 import ProductItem from "./ProductItem";
 import ProductSkeleton from "./ProductSkeleton";
-import { useScrollReveal } from "./useScrollReveal";
 import { Link } from "react-router-dom";
 
 const LatestCollection = () => {
   const { products, productsLoading, deletedProducts } = useContext(ShopContext);
-  const [sectionRef, isVisible] = useScrollReveal(0.06);
   const [selectedType, setSelectedType] = useState("All");
   const [latestProducts, setLatestProducts] = useState([]);
   const [isFiltering, setIsFiltering] = useState(false);
@@ -198,12 +196,7 @@ const LatestCollection = () => {
   }, [products, selectedType, deletedProducts]);
 
   return (
-    <section
-      ref={sectionRef}
-      className={`my-6 sm:my-10 lg:my-12 w-full transition-all duration-700 ${
-        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
-      }`}
-    >
+    <section className="my-6 sm:my-10 lg:my-12 w-full">
       {/* Section Header */}
       <div className="text-center py-2 px-1">
         <Title
@@ -248,28 +241,23 @@ const LatestCollection = () => {
       ) : latestProducts.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-5 mt-4 sm:mt-6">
           {latestProducts.map((item, index) => (
-            <div
+            <ProductItem
               key={item._id || index}
-              style={{ animationDelay: `${Math.min(index * 45, 320)}ms` }}
-              className="animate-cart-enter h-full"
-            >
-              <ProductItem
-                id={item._id}
-                image={item.image}
-                name={item.name}
-                price={item.price}
-                originalPrice={item.originalPrice}
-                discount={item.discount}
-                rating={item.rating}
-                ratingCount={item.ratingCount}
-                category={item.category}
-                subCategory={item.subCategory}
-                bestseller={item.bestseller}
-                sizes={item.sizes}
-                inStock={item.inStock !== false}
-                flipkartAssured={item.flipkartAssured ?? true}
-              />
-            </div>
+              id={item._id}
+              image={item.image}
+              name={item.name}
+              price={item.price}
+              originalPrice={item.originalPrice}
+              discount={item.discount}
+              rating={item.rating}
+              ratingCount={item.ratingCount}
+              category={item.category}
+              subCategory={item.subCategory}
+              bestseller={item.bestseller}
+              sizes={item.sizes}
+              inStock={item.inStock !== false}
+              flipkartAssured={item.flipkartAssured ?? true}
+            />
           ))}
         </div>
       ) : (

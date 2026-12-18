@@ -23,7 +23,6 @@ const Home = () => {
   const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
   const [selectedShowcaseIdx, setSelectedShowcaseIdx] = useState(0);
   const [scrollJourneyY, setScrollJourneyY] = useState(0);
-  const touchStartXRef = useRef(null);
 
   const showcaseProducts = useMemo(() => {
     const deletedIdSet = new Set((deletedProducts?.ids || []).map(String));
@@ -39,27 +38,6 @@ const Home = () => {
   }, [products, deletedProducts]);
 
   const activeShowcase = showcaseProducts[selectedShowcaseIdx] || showcaseProducts[0] || null;
-
-  // Preload showcase product images to prevent flickering
-  useEffect(() => {
-    showcaseProducts.forEach((item) => {
-      const src = Array.isArray(item.image) ? item.image[0] : item.image;
-      if (src) {
-        const img = new Image();
-        img.src = src;
-      }
-    });
-  }, [showcaseProducts]);
-
-  const handleShowcasePrev = () => {
-    if (showcaseProducts.length <= 1) return;
-    setSelectedShowcaseIdx((prev) => (prev - 1 + showcaseProducts.length) % showcaseProducts.length);
-  };
-
-  const handleShowcaseNext = () => {
-    if (showcaseProducts.length <= 1) return;
-    setSelectedShowcaseIdx((prev) => (prev + 1) % showcaseProducts.length);
-  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -545,24 +523,7 @@ const Home = () => {
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
               {/* Left: 2.5D Perspective Stage */}
-              <div
-                className="lg:col-span-6 flex flex-col items-center"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowLeft") handleShowcasePrev();
-                  if (e.key === "ArrowRight") handleShowcaseNext();
-                }}
-                onTouchStart={(e) => {
-                  touchStartXRef.current = e.touches[0]?.clientX ?? null;
-                }}
-                onTouchEnd={(e) => {
-                  if (touchStartXRef.current === null) return;
-                  const diff = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
-                  if (diff > 40) handleShowcasePrev();
-                  else if (diff < -40) handleShowcaseNext();
-                  touchStartXRef.current = null;
-                }}
-              >
+              <div className="lg:col-span-6 flex flex-col items-center">
                 <div
                   style={{
                     perspective: "1000px",
@@ -573,26 +534,6 @@ const Home = () => {
                   <div className="absolute top-3 left-3 z-10 bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs">
                     {activeShowcase.subCategory || activeShowcase.category || "Featured"}
                   </div>
-                  {showcaseProducts.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handleShowcasePrev}
-                        aria-label="Previous featured product"
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-700 hover:text-blue-600 shadow-xs flex items-center justify-center text-base font-bold transition cursor-pointer"
-                      >
-                        ‹
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleShowcaseNext}
-                        aria-label="Next featured product"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-700 hover:text-blue-600 shadow-xs flex items-center justify-center text-base font-bold transition cursor-pointer"
-                      >
-                        ›
-                      </button>
-                    </>
-                  )}
                   <img
                     key={activeShowcase._id || activeShowcase.id}
                     src={

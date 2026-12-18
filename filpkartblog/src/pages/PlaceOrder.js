@@ -712,37 +712,6 @@ const PlaceOrder = () => {
         onSubmit={onSubmitHandler}
         className="min-h-[80vh] border-t border-sky-100 bg-sky-50/30 px-1 sm:px-4 pb-16 pt-3 sm:pt-8 lg:px-6"
       >
-        {/* Multi-Step Checkout Progress Bar */}
-        <div className="mx-auto max-w-6xl mb-5 sm:mb-7 bg-white rounded-2xl border border-sky-100 px-3 sm:px-6 py-3 shadow-2xs">
-          <div className="grid grid-cols-4 gap-2 text-center">
-            {[
-              { num: "01", label: "Delivery Details", active: true },
-              { num: "02", label: "Payment Method", active: Boolean(formData.firstName && formData.street) },
-              { num: "03", label: "Order Review", active: getOrderItems().length > 0 },
-              { num: "04", label: "Place Order", active: Boolean(paymentSuccessData) },
-            ].map((step) => (
-              <div key={step.num} className="flex flex-col items-center gap-1">
-                <span
-                  className={`inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[10px] sm:text-xs font-black transition-colors ${
-                    step.active
-                      ? "bg-[#2874f0] text-white shadow-xs"
-                      : "bg-slate-100 text-slate-400"
-                  }`}
-                >
-                  {step.num}
-                </span>
-                <span
-                  className={`text-[10px] sm:text-xs font-bold truncate max-w-full ${
-                    step.active ? "text-slate-900" : "text-slate-400"
-                  }`}
-                >
-                  {step.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:gap-10 lg:grid-cols-[1.15fr_0.85fr]">
           {/* ==============================================
               LEFT — DELIVERY INFORMATION
