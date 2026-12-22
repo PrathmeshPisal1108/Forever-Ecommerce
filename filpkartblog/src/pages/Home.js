@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useContext, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ShopContext } from "../context/ShopContext";
+import { ShopContext, formatProductImage, normalizeProductSizes } from "../context/ShopContext";
 import LatestCollection from "../components/LatestCollection";
 import BestSeller from "../components/BestSeller";
 import OurPolicy from "../components/OurPolicy";
 import NewsletterBox from "../components/NewsletterBox";
+import { animateFlyToCart } from "../components/flyToCart";
 import nikeLogo from "../assets/brand-logos/nike.svg";
 import levisLogo from "../assets/brand-logos/levis.svg";
 import zaraLogo from "../assets/brand-logos/zara.svg";
@@ -15,7 +16,7 @@ import appleLogo from "../assets/brand-logos/apple.svg";
 import sonyLogo from "../assets/brand-logos/sony.svg";
 
 const Home = () => {
-  const { deletedProducts, products, currency, backendUrl } = useContext(ShopContext);
+  const { deletedProducts, products, currency, backendUrl, addToCart } = useContext(ShopContext);
   // ========================================================
   // 1. FULL-WIDTH FASHION & LIFESTYLE HERO BANNER SLIDES
   // ========================================================
@@ -23,6 +24,19 @@ const Home = () => {
   const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
   const [selectedShowcaseIdx, setSelectedShowcaseIdx] = useState(0);
   const [scrollJourneyY, setScrollJourneyY] = useState(0);
+  const [showcaseAdded, setShowcaseAdded] = useState(false);
+  const touchStartXRef = useRef(null);
+  const showcaseStageRef = useRef(null);
+
+  const handleShowcasePrev = () => {
+    if (showcaseProducts.length <= 1) return;
+    setSelectedShowcaseIdx((prev) => (prev - 1 + showcaseProducts.length) % showcaseProducts.length);
+  };
+
+  const handleShowcaseNext = () => {
+    if (showcaseProducts.length <= 1) return;
+    setSelectedShowcaseIdx((prev) => (prev + 1) % showcaseProducts.length);
+  };
 
   const showcaseProducts = useMemo(() => {
     const deletedIdSet = new Set((deletedProducts?.ids || []).map(String));
@@ -522,34 +536,107 @@ const Home = () => {
             className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-7 lg:p-9 shadow-sm overflow-hidden"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-              {/* Left: 2.5D Perspective Stage */}
-              <div className="lg:col-span-6 flex flex-col items-center">
+              {/* Left: 3D / 2.5D Perspective Stage */}
+              <div
+                className="lg:col-span-6 flex flex-col items-center"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft") handleShowcasePrev();
+                  if (e.key === "ArrowRight") handleShowcaseNext();
+                }}
+                onTouchStart={(e) => {
+                  touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  if (touchStartXRef.current === null) return;
+                  const diff = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+                  if (diff > 40) handleShowcasePrev();
+                  else if (diff < -40) handleShowcaseNext();
+                  touchStartXRef.current = null;
+                }}
+              >
                 <div
+                  ref={showcaseStageRef}
+                  onMouseMove={handleHeroMouseMove}
+                  onMouseLeave={() => setHeroTilt({ x: 0, y: 0 })}
                   style={{
-                    perspective: "1000px",
                     transform: `translate3d(0, ${-scrollJourneyY * 0.35}px, 0)`,
                   }}
-                  className="relative w-full max-w-md aspect-[4/3] rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50/40 to-white border border-slate-100 p-5 flex items-center justify-center overflow-hidden shadow-inner transition-transform duration-300"
+                  className="hero-3d-stage relative w-full max-w-md aspect-[4/3] rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 border border-slate-700/60 p-6 flex flex-col items-center justify-center overflow-hidden shadow-xl transition-transform duration-300"
                 >
-                  <div className="absolute top-3 left-3 z-10 bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs">
+                  {/* Depth layer: glowing ring behind product */}
+                  <div
+                    style={{
+                      transform: `translateZ(-24px) translate3d(${-heroTilt.x * 0.6}px, ${heroTilt.y * 0.6}px, 0)`,
+                    }}
+                    className="pointer-events-none absolute w-56 h-56 rounded-full bg-blue-500/25 blur-2xl"
+                  />
+
+                  {/* Depth layer: floating category badge */}
+                  <div
+                    style={{ transform: "translateZ(26px)" }}
+                    className="absolute top-3 left-3 z-10 bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md"
+                  >
                     {activeShowcase.subCategory || activeShowcase.category || "Featured"}
                   </div>
-                  <img
+
+                  {/* Depth layer: Forever Assured pill */}
+                  <div
+                    style={{ transform: "translateZ(26px)" }}
+                    className="absolute top-3 right-3 z-10 bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full shadow-md"
+                  >
+                    ★ Forever
+                  </div>
+
+                  {showcaseProducts.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleShowcasePrev}
+                        aria-label="Previous featured product"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-800 hover:text-blue-600 shadow-sm flex items-center justify-center text-base font-bold transition cursor-pointer"
+                      >
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleShowcaseNext}
+                        aria-label="Next featured product"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white border border-slate-200 text-slate-800 hover:text-blue-600 shadow-sm flex items-center justify-center text-base font-bold transition cursor-pointer"
+                      >
+                        ›
+                      </button>
+                    </>
+                  )}
+
+                  {/* 3D Animated Product Wrapper (entrance + continuous float + mouse tilt) */}
+                  <div
                     key={activeShowcase._id || activeShowcase.id}
-                    src={
-                      Array.isArray(activeShowcase.image)
-                        ? activeShowcase.image[0]
-                        : activeShowcase.image
-                    }
-                    alt={activeShowcase.name}
-                    style={{
-                      transform: `rotateY(${heroTilt.x * 0.8}deg) rotateX(${-heroTilt.y * 0.6}deg) scale(1.03)`,
-                    }}
-                    className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out animate-fadeIn"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = `${backendUrl}/uploads/${activeShowcase.image?.[0] || ""}`;
-                    }}
+                    className="hero-3d-product-wrap relative z-10 w-full h-full flex items-center justify-center"
+                  >
+                    <img
+                      src={formatProductImage(
+                        Array.isArray(activeShowcase.image)
+                          ? activeShowcase.image[0]
+                          : activeShowcase.image,
+                        backendUrl
+                      )}
+                      alt={activeShowcase.name}
+                      style={{
+                        transform: `rotateY(${heroTilt.x * 1.1}deg) rotateX(${-heroTilt.y * 0.9}deg) translateZ(18px)`,
+                      }}
+                      className="h-[88%] w-[88%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out select-none"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "https://placehold.co/400x400?text=Forever";
+                      }}
+                    />
+                  </div>
+
+                  {/* Realistic Ground Shadow */}
+                  <div
+                    className="hero-3d-shadow absolute bottom-3 w-44 h-4 rounded-full bg-black/60 blur-md pointer-events-none"
+                    aria-hidden="true"
                   />
                 </div>
 
@@ -607,6 +694,29 @@ const Home = () => {
                 </div>
 
                 <div className="pt-2 flex items-center justify-center lg:justify-start gap-3 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const pid = activeShowcase._id || activeShowcase.id;
+                      const sizes = normalizeProductSizes(activeShowcase.sizes);
+                      const chosenSize = sizes[0] || "Standard";
+                      const imgSrc = formatProductImage(
+                        Array.isArray(activeShowcase.image)
+                          ? activeShowcase.image[0]
+                          : activeShowcase.image,
+                        backendUrl
+                      );
+                      const ok = addToCart(pid, chosenSize, 1);
+                      if (ok) {
+                        setShowcaseAdded(true);
+                        if (imgSrc) animateFlyToCart(showcaseStageRef.current, imgSrc);
+                        setTimeout(() => setShowcaseAdded(false), 1200);
+                      }
+                    }}
+                    className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer"
+                  >
+                    <span>{showcaseAdded ? "✓ Added to Cart" : "Add to Cart"}</span>
+                  </button>
                   <Link
                     to={`/product/${activeShowcase._id || activeShowcase.id}`}
                     className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md shadow-blue-600/20 hover:-translate-y-0.5 active:scale-95 transition-all"
