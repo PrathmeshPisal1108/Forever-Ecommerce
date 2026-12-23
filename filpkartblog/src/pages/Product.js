@@ -3,7 +3,6 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { ShopContext, formatProductImage } from "../context/ShopContext";
 import { products as initialProducts } from "../assets/assets";
 import RelatedProducts from "../components/RelatedProducts";
-import { animateFlyToCart } from "../components/flyToCart";
 import { toast } from "react-toastify";
 
 const DEFAULT_REVIEWS = [
@@ -398,9 +397,6 @@ const Product = () => {
     if (success) {
       setSizeError(false);
       setAddedFeedback(true);
-      if (image) {
-        animateFlyToCart(mainImageRef.current, formatProductImage(image, backendUrl));
-      }
       setTimeout(() => setAddedFeedback(false), 1800);
     }
     return success;

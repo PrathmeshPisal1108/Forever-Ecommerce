@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext, formatProductImage, normalizeProductSizes } from "../context/ShopContext";
-import { animateFlyToCart } from "./flyToCart";
 
 const ProductItem = ({
   id,
@@ -119,10 +118,7 @@ const ProductItem = ({
 
     const chosenSize = selectedSize || sizeList[0] || "";
     setAddingToCart(true);
-    const added = addToCart(id, chosenSize, 1);
-    if (added && primaryImage) {
-      animateFlyToCart(imgContainerRef.current, primaryImage);
-    }
+    addToCart(id, chosenSize, 1);
     setTimeout(() => {
       setAddingToCart(false);
     }, 650);
