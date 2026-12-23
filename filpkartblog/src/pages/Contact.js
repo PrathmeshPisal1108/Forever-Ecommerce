@@ -3,8 +3,10 @@ import { toast } from "react-toastify";
 import { assets } from "../assets/assets";
 import Title from "../components/Title";
 import NewsletterBox from "../components/NewsletterBox";
+import { useScrollReveal } from "../components/useScrollReveal";
 
 const Contact = () => {
+  const [heroRef, heroVisible] = useScrollReveal(0.05);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -116,7 +118,12 @@ const Contact = () => {
     <div className="min-h-screen bg-[#f0f7ff] max-w-full overflow-hidden">
 
       {/* ── Hero Banner ── */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl sm:rounded-3xl shadow-xl mx-2 sm:mx-0 my-3 sm:my-6">
+      <div
+        ref={heroRef}
+        className={`relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl sm:rounded-3xl shadow-xl mx-2 sm:mx-0 my-3 sm:my-6 transition-all duration-700 ${
+          heroVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+        }`}
+      >
         <div className="absolute inset-0 opacity-15">
           <div className="absolute top-0 left-1/4 w-72 h-72 bg-blue-400 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-indigo-400 rounded-full filter blur-3xl"></div>

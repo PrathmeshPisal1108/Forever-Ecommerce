@@ -2,8 +2,10 @@ import React from 'react';
 import Title from '../components/Title';
 import { assets } from '../assets/assets';
 import NewsletterBox from '../components/NewsletterBox';
+import { useScrollReveal } from '../components/useScrollReveal';
 
 const About = () => {
+  const [storyRef, storyVisible] = useScrollReveal(0.08);
   const values = [
     {
       icon: (
@@ -81,7 +83,12 @@ const About = () => {
       </div>
 
       {/* Brand Story Section */}
-      <div className='my-6 sm:my-10 md:my-14 flex flex-col lg:flex-row items-center gap-8 sm:gap-12 lg:gap-16'>
+      <div
+        ref={storyRef}
+        className={`my-6 sm:my-10 md:my-14 flex flex-col lg:flex-row items-center gap-8 sm:gap-12 lg:gap-16 transition-all duration-700 ${
+          storyVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+        }`}
+      >
         
         {/* Left Side: Media Banner with Floating Badges */}
         <div className='w-full lg:w-1/2 relative group'>

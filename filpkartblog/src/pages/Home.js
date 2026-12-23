@@ -5,6 +5,7 @@ import LatestCollection from "../components/LatestCollection";
 import BestSeller from "../components/BestSeller";
 import OurPolicy from "../components/OurPolicy";
 import NewsletterBox from "../components/NewsletterBox";
+import Forever3DModel from "../components/Forever3DModel";
 import { animateFlyToCart } from "../components/flyToCart";
 import nikeLogo from "../assets/brand-logos/nike.svg";
 import levisLogo from "../assets/brand-logos/levis.svg";
@@ -609,35 +610,24 @@ const Home = () => {
                     </>
                   )}
 
-                  {/* 3D Animated Product Wrapper (entrance + continuous float + mouse tilt) */}
-                  <div
-                    key={activeShowcase._id || activeShowcase.id}
-                    className="hero-3d-product-wrap relative z-10 w-full h-full flex items-center justify-center"
-                  >
-                    <img
-                      src={formatProductImage(
+                  {/* Three.js 3D GLB Garment Stage (with automatic 2.5D fallback when GLB is absent) */}
+                  <div className="relative z-10 w-full h-full flex items-center justify-center">
+                    <Forever3DModel
+                      modelPath="/models/forever-hoodie.glb"
+                      fallbackImage={formatProductImage(
                         Array.isArray(activeShowcase.image)
                           ? activeShowcase.image[0]
                           : activeShowcase.image,
                         backendUrl
                       )}
-                      alt={activeShowcase.name}
-                      style={{
-                        transform: `rotateY(${heroTilt.x * 1.1}deg) rotateX(${-heroTilt.y * 0.9}deg) translateZ(18px)`,
-                      }}
-                      className="h-[88%] w-[88%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out select-none"
-                      onError={(e) => {
+                      altText={activeShowcase.name}
+                      tilt={heroTilt}
+                      onImageError={(e) => {
                         e.target.onerror = null;
                         e.target.src = "https://placehold.co/400x400?text=Forever";
                       }}
                     />
                   </div>
-
-                  {/* Realistic Ground Shadow */}
-                  <div
-                    className="hero-3d-shadow absolute bottom-3 w-44 h-4 rounded-full bg-black/60 blur-md pointer-events-none"
-                    aria-hidden="true"
-                  />
                 </div>
 
                 {/* Product Switcher Thumbnails */}
