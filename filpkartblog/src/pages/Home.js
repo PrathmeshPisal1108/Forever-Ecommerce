@@ -697,12 +697,6 @@ const Home = () => {
                       const pid = activeShowcase._id || activeShowcase.id;
                       const sizes = normalizeProductSizes(activeShowcase.sizes);
                       const chosenSize = sizes[0] || "Standard";
-                      const imgSrc = formatProductImage(
-                        Array.isArray(activeShowcase.image)
-                          ? activeShowcase.image[0]
-                          : activeShowcase.image,
-                        backendUrl
-                      );
                       const ok = addToCart(pid, chosenSize, 1);
                       if (ok) {
                         setShowcaseAdded(true);
