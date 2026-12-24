@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useContext, useMemo } from "react";
+import React, { useState, useEffect, useRef, useContext, useMemo, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext, formatProductImage, normalizeProductSizes } from "../context/ShopContext";
 import LatestCollection from "../components/LatestCollection";
@@ -14,6 +14,10 @@ import samsungLogo from "../assets/brand-logos/samsung.svg";
 import appleLogo from "../assets/brand-logos/apple.svg";
 import sonyLogo from "../assets/brand-logos/sony.svg";
 
+const Forever3DModel = lazy(() => import("../components/Forever3DModel"));
+
+const SHOWCASE_3D_COLORS = ["#2563eb", "#1e293b", "#1d4ed8", "#0f766e"];
+
 const Home = () => {
   const { deletedProducts, products, currency, backendUrl, addToCart } = useContext(ShopContext);
   // ========================================================
@@ -24,6 +28,7 @@ const Home = () => {
   const [selectedShowcaseIdx, setSelectedShowcaseIdx] = useState(0);
   const [scrollJourneyY, setScrollJourneyY] = useState(0);
   const [showcaseAdded, setShowcaseAdded] = useState(false);
+  const [showcaseViewMode, setShowcaseViewMode] = useState("3d"); // "3d" | "photo"
   const touchStartXRef = useRef(null);
   const showcaseStageRef = useRef(null);
 
@@ -579,12 +584,30 @@ const Home = () => {
                     {activeShowcase.subCategory || activeShowcase.category || "Featured"}
                   </div>
 
-                  {/* Depth layer: Forever Assured pill */}
-                  <div
-                    style={{ transform: "translateZ(26px)" }}
-                    className="absolute top-3 right-3 z-10 bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full shadow-md"
-                  >
-                    ★ Forever
+                  {/* View Mode Toggle: Real Three.js 3D vs Product Photo */}
+                  <div className="absolute top-3 right-3 z-20 inline-flex rounded-full bg-slate-950/75 border border-white/15 p-0.5 backdrop-blur-md">
+                    <button
+                      type="button"
+                      onClick={() => setShowcaseViewMode("3d")}
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black transition cursor-pointer ${
+                        showcaseViewMode === "3d"
+                          ? "bg-blue-600 text-white shadow-xs"
+                          : "text-slate-300 hover:text-white"
+                      }`}
+                    >
+                      3D
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowcaseViewMode("photo")}
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black transition cursor-pointer ${
+                        showcaseViewMode === "photo"
+                          ? "bg-amber-400 text-slate-950 shadow-xs"
+                          : "text-slate-300 hover:text-white"
+                      }`}
+                    >
+                      Photo
+                    </button>
                   </div>
 
                   {showcaseProducts.length > 1 && (
@@ -608,33 +631,57 @@ const Home = () => {
                     </>
                   )}
 
-                  {/* 3D Animated Product Wrapper (entrance + continuous float + mouse tilt) */}
-                  <div
-                    key={activeShowcase._id || activeShowcase.id}
-                    className="hero-3d-product-wrap relative z-10 w-full h-full flex items-center justify-center"
-                  >
-                    <img
-                      src={formatProductImage(
-                        Array.isArray(activeShowcase.image)
-                          ? activeShowcase.image[0]
-                          : activeShowcase.image,
-                        backendUrl
-                      )}
-                      alt={activeShowcase.name}
-                      style={{
-                        transform: `rotateY(${heroTilt.x * 1.1}deg) rotateX(${-heroTilt.y * 0.9}deg) translateZ(18px)`,
-                      }}
-                      className="h-[88%] w-[88%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out select-none"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = "https://placehold.co/400x400?text=Forever";
-                      }}
-                    />
-                  </div>
-                  <div
-                    className="hero-3d-shadow absolute bottom-3 w-44 h-4 rounded-full bg-black/60 blur-md pointer-events-none"
-                    aria-hidden="true"
-                  />
+                  {/* Real Three.js / React Three Fiber 3D Viewer OR Product Photo */}
+                  {showcaseViewMode === "3d" ? (
+                    <div className="relative z-10 w-full h-full">
+                      <Suspense
+                        fallback={
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-300">
+                            <div className="w-7 h-7 rounded-full border-2 border-blue-400/40 border-t-blue-400 animate-spin" />
+                            <span className="text-[10px] font-bold uppercase tracking-wider">
+                              Loading 3D Viewer...
+                            </span>
+                          </div>
+                        }
+                      >
+                        <Forever3DModel
+                          modelPath={activeShowcase.model3D || "/models/forever-hoodie.glb"}
+                          color={SHOWCASE_3D_COLORS[selectedShowcaseIdx % SHOWCASE_3D_COLORS.length]}
+                          tilt={heroTilt}
+                          interactive
+                        />
+                      </Suspense>
+                    </div>
+                  ) : (
+                    <>
+                      <div
+                        key={activeShowcase._id || activeShowcase.id}
+                        className="hero-3d-product-wrap relative z-10 w-full h-full flex items-center justify-center"
+                      >
+                        <img
+                          src={formatProductImage(
+                            Array.isArray(activeShowcase.image)
+                              ? activeShowcase.image[0]
+                              : activeShowcase.image,
+                            backendUrl
+                          )}
+                          alt={activeShowcase.name}
+                          style={{
+                            transform: `rotateY(${heroTilt.x * 1.1}deg) rotateX(${-heroTilt.y * 0.9}deg) translateZ(18px)`,
+                          }}
+                          className="h-[88%] w-[88%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out select-none"
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = "https://placehold.co/400x400?text=Forever";
+                          }}
+                        />
+                      </div>
+                      <div
+                        className="hero-3d-shadow absolute bottom-3 w-44 h-4 rounded-full bg-black/60 blur-md pointer-events-none"
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
                 </div>
 
                 {/* Product Switcher Thumbnails */}
