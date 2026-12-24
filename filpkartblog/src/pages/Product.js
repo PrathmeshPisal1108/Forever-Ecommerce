@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { ShopContext, formatProductImage } from "../context/ShopContext";
 import { products as initialProducts } from "../assets/assets";
 import RelatedProducts from "../components/RelatedProducts";
+import Product3DModal from "../components/3d/Product3DModal";
 import { toast } from "react-toastify";
 
 const DEFAULT_REVIEWS = [
@@ -62,6 +63,7 @@ const Product = () => {
 
   // Size Guide Modal & Cart Feedback States
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [show3DModal, setShow3DModal] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const mainImageRef = useRef(null);
 
@@ -563,6 +565,19 @@ const Product = () => {
               {/* Top-Right Zoom & Image Count Controls */}
               {image && (
                 <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+                  {Boolean(productData?.has3DModel && productData?.model3D) && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShow3DModal(true);
+                      }}
+                      className="rounded-full bg-[#2874f0] hover:bg-blue-700 text-white text-[10px] font-black uppercase px-2.5 py-1 shadow-sm transition active:scale-95 cursor-pointer"
+                      aria-label="Open interactive 3D viewer"
+                    >
+                      View in 3D
+                    </button>
+                  )}
                   {productImages.length > 1 && (
                     <span className="rounded-full bg-slate-900/75 text-white text-[10px] font-bold px-2.5 py-1 backdrop-blur-xs">
                       {currentImageIndex + 1} / {productImages.length}
@@ -1278,6 +1293,18 @@ const Product = () => {
         subCategory={productData.subCategory}
         currentProductId={productData._id || productData.id}
       />
+
+      {Boolean(productData?.has3DModel && productData?.model3D) && (
+        <Product3DModal
+          isOpen={show3DModal}
+          onClose={() => setShow3DModal(false)}
+          modelPath={productData.model3D}
+          fallbackImage={image ? formatProductImage(image, backendUrl) : ""}
+          productName={productData.name}
+          price={numericPrice}
+          currency={currency}
+        />
+      )}
 
       {/* =========================================
           FULLSCREEN IMAGE ZOOM LIGHTBOX MODAL

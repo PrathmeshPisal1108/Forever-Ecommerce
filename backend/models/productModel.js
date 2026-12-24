@@ -61,6 +61,17 @@ const productSchema = new mongoose.Schema(
       default: true,
     },
 
+    model3D: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    has3DModel: {
+      type: Boolean,
+      default: false,
+    },
+
     date: {
       type: Number,
       required: true,

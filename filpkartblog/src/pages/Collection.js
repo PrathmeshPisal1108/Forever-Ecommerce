@@ -1548,6 +1548,8 @@ const Collection = () => {
                       // flipkartAssured={item.flipkartAssured ?? true}
                       foreverAssured={item.foreverAssured ?? true}
                       inStock={Boolean(item.inStock)}
+                      model3D={item.model3D || ""}
+                      has3DModel={Boolean(item.has3DModel && item.model3D)}
                     />
                   </div>
                 ))}

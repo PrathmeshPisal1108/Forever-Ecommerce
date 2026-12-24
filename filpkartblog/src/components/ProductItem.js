@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext, formatProductImage, normalizeProductSizes } from "../context/ShopContext";
+import Product3DModal from "./3d/Product3DModal";
 
 const ProductItem = ({
   id,
@@ -18,13 +19,17 @@ const ProductItem = ({
   flipkartAssured = true,
   foreverAssured = true,
   inStock = true,
+  model3D = "",
+  has3DModel = false,
 }) => {
   const { currency, backendUrl, addToCart, products } = useContext(ShopContext);
   const [isLiked, setIsLiked] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [show3DModal, setShow3DModal] = useState(false);
   const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0 });
   const imgContainerRef = useRef(null);
+  const canView3D = Boolean(has3DModel && model3D);
 
   const handleCardMouseMove = (e) => {
     if (
@@ -129,6 +134,7 @@ const ProductItem = ({
   };
 
   return (
+    <>
     <Link
       to={`/product/${id}`}
       onClick={handleProductClick}
@@ -205,6 +211,20 @@ const ProductItem = ({
                 <span className="bg-emerald-600 text-white text-[8px] sm:text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full shadow-xs">
                   {calculatedDiscount}% OFF
                 </span>
+              )}
+              {canView3D && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setShow3DModal(true);
+                  }}
+                  className="bg-[#2874f0] hover:bg-blue-700 text-white text-[8px] sm:text-[9.5px] font-black uppercase px-2 py-0.5 rounded-full shadow-xs cursor-pointer"
+                  aria-label={`View ${productName} in 3D`}
+                >
+                  3D View
+                </button>
               )}
             </div>
           )}
@@ -401,6 +421,18 @@ const ProductItem = ({
         </span>
       </div>
     </Link>
+    {canView3D && (
+      <Product3DModal
+        isOpen={show3DModal}
+        onClose={() => setShow3DModal(false)}
+        modelPath={model3D}
+        fallbackImage={primaryImage}
+        productName={productName}
+        price={numericPrice}
+        currency={currency}
+      />
+    )}
+    </>
   );
 };
 
