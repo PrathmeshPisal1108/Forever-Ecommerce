@@ -65,8 +65,54 @@ if (
     hasCloudinary = false;
   }
 } else {
-  console.log("ℹ️ Local image storage enabled (/uploads/).");
+  console.log("ℹ️ Cloudinary not configured — storing uploaded images persistently in MongoDB (base64 data URI).");
 }
+
+// Persist an uploaded image file permanently:
+// 1. Prefer Cloudinary secure URL when configured.
+// 2. Fallback to a MongoDB-stored base64 data URI so images survive Render restarts/redeploys.
+// 3. Final fallback to local /uploads/ path only if reading the file fails.
+const persistUploadedImage = async (file) => {
+  if (!file) return "";
+
+  if (hasCloudinary && file.path) {
+    try {
+      const result = await cloudinary.uploader.upload(file.path, {
+        resource_type: "image",
+        folder: "products",
+      });
+      if (result && result.secure_url) {
+        return result.secure_url;
+      }
+    } catch (cloudErr) {
+      console.warn("Cloudinary upload failed, falling back to MongoDB data URI:", cloudErr?.message || cloudErr);
+      hasCloudinary = false;
+    }
+  }
+
+  if (file.path) {
+    try {
+      const fileBuffer = fs.readFileSync(file.path);
+      const mimeType =
+        file.mimetype && /^image\//i.test(file.mimetype)
+          ? file.mimetype
+          : "image/jpeg";
+      const dataUri = `data:${mimeType};base64,${fileBuffer.toString("base64")}`;
+      try {
+        fs.unlinkSync(file.path);
+      } catch {
+        // ignore temp cleanup failure
+      }
+      return dataUri;
+    } catch (readErr) {
+      console.warn("Base64 conversion failed, falling back to /uploads/ path:", readErr?.message || readErr);
+    }
+  }
+
+  if (file.filename) return `/uploads/${file.filename}`;
+  if (file.path) return `/uploads/${path.basename(file.path)}`;
+  return "";
+};
 
 // =====================================================
 // DEFAULT CATALOG PRODUCTS FOR RESTORE / SEED
@@ -809,40 +855,11 @@ const addProduct = async (req, res) => {
       });
     }
 
-    // 2. Process Images
-    let imagesUrl = [];
-
-    if (hasCloudinary) {
-      try {
-        for (const file of uploadedFiles) {
-          if (!file.path) throw new Error("Uploaded image path is missing");
-
-          const result = await cloudinary.uploader.upload(file.path, {
-            resource_type: "image",
-            folder: "products",
-          });
-
-          imagesUrl.push(result.secure_url);
-        }
-      } catch (cloudErr) {
-        hasCloudinary = false;
-        imagesUrl = [];
-      }
-    }
-
-    // Local Storage: /uploads/filename.jpg
-    if (imagesUrl.length === 0) {
-      imagesUrl = uploadedFiles
-        .map((file) => {
-          if (file.filename) {
-            return `/uploads/${file.filename}`;
-          }
-          if (file.path) {
-            return `/uploads/${path.basename(file.path)}`;
-          }
-          return null;
-        })
-        .filter(Boolean);
+    // 2. Process & permanently persist Images (Cloudinary -> MongoDB base64 data URI)
+    const imagesUrl = [];
+    for (const file of uploadedFiles) {
+      const storedUrl = await persistUploadedImage(file);
+      if (storedUrl) imagesUrl.push(storedUrl);
     }
 
     if (imagesUrl.length === 0) {
@@ -1244,25 +1261,7 @@ const updateProduct = async (req, res) => {
         const uploadedFile = filesObj[slotKey] && filesObj[slotKey][0];
 
         if (uploadedFile) {
-          let uploadedUrl = "";
-          if (hasCloudinary && uploadedFile.path) {
-            try {
-              const result = await cloudinary.uploader.upload(uploadedFile.path, {
-                resource_type: "image",
-                folder: "products",
-              });
-              uploadedUrl = result.secure_url;
-            } catch {
-              uploadedUrl = "";
-            }
-          }
-          if (!uploadedUrl) {
-            uploadedUrl = uploadedFile.filename
-              ? `/uploads/${uploadedFile.filename}`
-              : uploadedFile.path
-              ? `/uploads/${path.basename(uploadedFile.path)}`
-              : "";
-          }
+          const uploadedUrl = await persistUploadedImage(uploadedFile);
           if (uploadedUrl) finalImages.push(uploadedUrl);
         } else if (keptSlots && keptSlots[i]) {
           finalImages.push(keptSlots[i]);
