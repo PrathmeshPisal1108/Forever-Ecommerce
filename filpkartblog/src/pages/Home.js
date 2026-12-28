@@ -5,6 +5,7 @@ import LatestCollection from "../components/LatestCollection";
 import BestSeller from "../components/BestSeller";
 import OurPolicy from "../components/OurPolicy";
 import NewsletterBox from "../components/NewsletterBox";
+import AnimatedSection from "../components/AnimatedSection";
 import nikeLogo from "../assets/brand-logos/nike.svg";
 import levisLogo from "../assets/brand-logos/levis.svg";
 import zaraLogo from "../assets/brand-logos/zara.svg";
@@ -672,12 +673,16 @@ const Home = () => {
         {/* =========================================================
             4. NEW ARRIVALS SECTION
         ========================================================= */}
-        <LatestCollection />
+        <AnimatedSection>
+          <LatestCollection />
+        </AnimatedSection>
 
         {/* =========================================================
             5. BEST SELLERS SECTION
         ========================================================= */}
-        <BestSeller />
+        <AnimatedSection delay={0.05}>
+          <BestSeller />
+        </AnimatedSection>
 
         {/* =========================================================
             6. BRAND HIGHLIGHTS / PARTNER BRANDS
@@ -790,12 +795,16 @@ const Home = () => {
         {/* =========================================================
             8. STORE POLICIES & VALUE PROPS
         ========================================================= */}
-        <OurPolicy />
+        <AnimatedSection>
+          <OurPolicy />
+        </AnimatedSection>
 
         {/* =========================================================
             9. NEWSLETTER SUBSCRIPTION
         ========================================================= */}
-        <NewsletterBox />
+        <AnimatedSection delay={0.05}>
+          <NewsletterBox />
+        </AnimatedSection>
       </div>
     </div>
   );

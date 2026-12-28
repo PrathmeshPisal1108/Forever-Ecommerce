@@ -2,6 +2,7 @@ import React from 'react';
 import Title from '../components/Title';
 import { assets } from '../assets/assets';
 import NewsletterBox from '../components/NewsletterBox';
+import AnimatedSection from '../components/AnimatedSection';
 
 const About = () => {
   const values = [
@@ -81,6 +82,7 @@ const About = () => {
       </div>
 
       {/* Brand Story Section */}
+      <AnimatedSection>
       <div
         className='my-6 sm:my-10 md:my-14 flex flex-col lg:flex-row items-center gap-8 sm:gap-12 lg:gap-16 animate-fade-in'
       >
@@ -168,6 +170,7 @@ const About = () => {
 
         </div>
       </div>
+      </AnimatedSection>
 
       {/* Core Values Grid */}
       <div className='my-10 sm:my-16 md:my-20'>

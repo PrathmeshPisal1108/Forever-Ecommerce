@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import Title from "./Title";
 import { ShopContext } from "../context/ShopContext";
 import ProductItem from "./ProductItem";
+import ProductCardMotion from "./ProductCardMotion";
 
 const RelatedProducts = ({ category, subCategory, currentProductId }) => {
   const [related, setRelated] = useState([]);
@@ -78,23 +79,24 @@ const RelatedProducts = ({ category, subCategory, currentProductId }) => {
       {/* Product Grid: 2 cols on mobile, 3 on tablet, 4-5 on desktop */}
       <div className="mt-3.5 sm:mt-6 grid grid-cols-2 gap-2 sm:gap-3.5 md:gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {related.map((item, index) => (
-          <ProductItem
-            key={item._id || item.id || `related-${index}`}
-            id={item._id || item.id}
-            name={item.name}
-            image={item.image}
-            price={item.price}
-            originalPrice={item.originalPrice}
-            discount={item.discount}
-            rating={item.rating}
-            ratingCount={item.ratingCount}
-            category={item.category}
-            subCategory={item.subCategory}
-            bestseller={item.bestseller}
-            sizes={item.sizes}
-            inStock={item.inStock !== false}
-            flipkartAssured={item.flipkartAssured ?? true}
-          />
+          <ProductCardMotion key={item._id || item.id || `related-${index}`}>
+            <ProductItem
+              id={item._id || item.id}
+              name={item.name}
+              image={item.image}
+              price={item.price}
+              originalPrice={item.originalPrice}
+              discount={item.discount}
+              rating={item.rating}
+              ratingCount={item.ratingCount}
+              category={item.category}
+              subCategory={item.subCategory}
+              bestseller={item.bestseller}
+              sizes={item.sizes}
+              inStock={item.inStock !== false}
+              flipkartAssured={item.flipkartAssured ?? true}
+            />
+          </ProductCardMotion>
         ))}
       </div>
     </section>

@@ -3,6 +3,7 @@ import Title from "./Title";
 import { ShopContext } from "../context/ShopContext";
 import ProductItem from "./ProductItem";
 import ProductSkeleton from "./ProductSkeleton";
+import ProductCardMotion from "./ProductCardMotion";
 import { Link } from "react-router-dom";
 
 const LatestCollection = () => {
@@ -241,23 +242,24 @@ const LatestCollection = () => {
       ) : latestProducts.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-5 mt-4 sm:mt-6">
           {latestProducts.map((item, index) => (
-            <ProductItem
-              key={item._id || index}
-              id={item._id}
-              image={item.image}
-              name={item.name}
-              price={item.price}
-              originalPrice={item.originalPrice}
-              discount={item.discount}
-              rating={item.rating}
-              ratingCount={item.ratingCount}
-              category={item.category}
-              subCategory={item.subCategory}
-              bestseller={item.bestseller}
-              sizes={item.sizes}
-              inStock={item.inStock !== false}
-              flipkartAssured={item.flipkartAssured ?? true}
-            />
+            <ProductCardMotion key={item._id || index}>
+              <ProductItem
+                id={item._id}
+                image={item.image}
+                name={item.name}
+                price={item.price}
+                originalPrice={item.originalPrice}
+                discount={item.discount}
+                rating={item.rating}
+                ratingCount={item.ratingCount}
+                category={item.category}
+                subCategory={item.subCategory}
+                bestseller={item.bestseller}
+                sizes={item.sizes}
+                inStock={item.inStock !== false}
+                flipkartAssured={item.flipkartAssured ?? true}
+              />
+            </ProductCardMotion>
           ))}
         </div>
       ) : (

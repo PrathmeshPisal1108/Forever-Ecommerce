@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState, useMemo, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import ProductItem from "../components/ProductItem";
 import ProductSkeleton from "../components/ProductSkeleton";
+import ProductCardMotion from "../components/ProductCardMotion";
 import { ShopContext } from "../context/ShopContext";
 import { products as defaultAssetProducts } from "../assets/assets";
 
@@ -1527,31 +1528,30 @@ const Collection = () => {
                 }`}
               >
                 {paginatedProducts.map((item, index) => (
-                  <div
-                    key={item._id || item.id || `collection-${index}`}
-                    style={{ animationDelay: `${Math.min((index % 12) * 35, 320)}ms` }}
-                    className="animate-cart-enter h-full"
-                  >
-                    <ProductItem
-                      id={item._id || item.id}
-                      name={item.name}
-                      image={item.image}
-                      price={item.price}
-                      originalPrice={item.originalPrice}
-                      discount={item.discount}
-                      rating={getProductRating(item)}
-                      ratingCount={item.ratingCount}
-                      category={item.category}
-                      subCategory={item.subCategory}
-                      bestseller={item.bestseller}
-                      sizes={item.sizes}
-                      // flipkartAssured={item.flipkartAssured ?? true}
-                      foreverAssured={item.foreverAssured ?? true}
-                      inStock={Boolean(item.inStock)}
-                      model3D={item.model3D || ""}
-                      has3DModel={Boolean(item.has3DModel && item.model3D)}
-                    />
-                  </div>
+                  <ProductCardMotion key={item._id || item.id || `collection-${index}`}>
+                    <div
+                      style={{ animationDelay: `${Math.min((index % 12) * 35, 320)}ms` }}
+                      className="animate-cart-enter h-full"
+                    >
+                      <ProductItem
+                        id={item._id || item.id}
+                        name={item.name}
+                        image={item.image}
+                        price={item.price}
+                        originalPrice={item.originalPrice}
+                        discount={item.discount}
+                        rating={getProductRating(item)}
+                        ratingCount={item.ratingCount}
+                        category={item.category}
+                        subCategory={item.subCategory}
+                        bestseller={item.bestseller}
+                        sizes={item.sizes}
+                        // flipkartAssured={item.flipkartAssured ?? true}
+                        foreverAssured={item.foreverAssured ?? true}
+                        inStock={Boolean(item.inStock)}
+                      />
+                    </div>
+                  </ProductCardMotion>
                 ))}
               </div>
             ) : (

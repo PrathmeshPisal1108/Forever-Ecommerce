@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { assets } from "../assets/assets";
 import { Link } from "react-router-dom";
+import AnimatedSection from "./AnimatedSection";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -156,6 +157,7 @@ const Footer = () => {
 
   return (
     <>
+      <AnimatedSection>
       <footer className="w-full bg-gradient-to-b from-sky-50 via-blue-50/40 to-sky-100/70 text-slate-700 border-t border-sky-200">
         {/* ── 1. Value Highlights Bar ── */}
         <div className="border-b border-sky-200/80 bg-gradient-to-r from-sky-50/90 via-white to-blue-50/90">
@@ -536,6 +538,7 @@ const Footer = () => {
           </div>
         </div>
       </footer>
+      </AnimatedSection>
 
       {/* ══ Interactive Policy Modal ══ */}
       {policyModal && policies[policyModal] && (

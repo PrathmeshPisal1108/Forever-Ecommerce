@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
 import ProductItem from "./ProductItem";
 import ProductSkeleton from "./ProductSkeleton";
+import ProductCardMotion from "./ProductCardMotion";
 import { Link } from "react-router-dom";
 
 const BestSeller = () => {
@@ -228,23 +229,24 @@ const BestSeller = () => {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-5 mt-4 sm:mt-6">
           {bestSeller.map((item, index) => (
-            <ProductItem
-              key={item._id || item.id || `bestseller-${index}`}
-              id={item._id || item.id}
-              name={item.name}
-              image={item.image}
-              price={item.price}
-              originalPrice={item.originalPrice}
-              discount={item.discount}
-              rating={item.rating}
-              ratingCount={item.ratingCount}
-              category={item.category}
-              subCategory={item.subCategory}
-              bestseller={item.bestseller}
-              sizes={item.sizes}
-              inStock={item.inStock !== false}
-              flipkartAssured={item.flipkartAssured ?? true}
-            />
+            <ProductCardMotion key={item._id || item.id || `bestseller-${index}`}>
+              <ProductItem
+                id={item._id || item.id}
+                name={item.name}
+                image={item.image}
+                price={item.price}
+                originalPrice={item.originalPrice}
+                discount={item.discount}
+                rating={item.rating}
+                ratingCount={item.ratingCount}
+                category={item.category}
+                subCategory={item.subCategory}
+                bestseller={item.bestseller}
+                sizes={item.sizes}
+                inStock={item.inStock !== false}
+                flipkartAssured={item.flipkartAssured ?? true}
+              />
+            </ProductCardMotion>
           ))}
         </div>
       )}
