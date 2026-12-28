@@ -123,7 +123,7 @@ const Login = ({ setToken }) => {
       />
 
       {/* Main Login Card */}
-      <div className="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md shadow-2xl shadow-sky-900/10 rounded-2xl sm:rounded-3xl border border-sky-100 p-6 sm:p-10 transition-all duration-300">
+      <div className="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md shadow-2xl shadow-sky-900/10 rounded-2xl sm:rounded-3xl border border-sky-100 p-6 sm:p-10 transition-all duration-300 admin-fade-up">
         {/* Brand Logo & Header */}
         <div className="flex flex-col items-center text-center mb-6 sm:mb-7">
           <div className="p-2 sm:p-2.5 bg-gradient-to-b from-sky-50 to-white rounded-2xl border border-sky-100/80 shadow-xs mb-3.5">

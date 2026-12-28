@@ -99,7 +99,7 @@ const Coupons = ({ token }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-fade-up">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-slate-900">
           Coupons &amp; Discounts
@@ -112,7 +112,7 @@ const Coupons = ({ token }) => {
       {/* Create Coupon Form */}
       <form
         onSubmit={handleCreate}
-        className="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs space-y-4"
+        className="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs space-y-4 admin-card-lift"
       >
         <h2 className="text-sm font-black text-slate-800">🎟️ Create New Coupon</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">

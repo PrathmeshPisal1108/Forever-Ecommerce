@@ -63,7 +63,7 @@ const Reviews = ({ token }) => {
     filter === "all" ? reviews : reviews.filter((r) => r.status === filter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-fade-up">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900">

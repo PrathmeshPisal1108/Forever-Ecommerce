@@ -350,9 +350,9 @@ const Orders = ({ token }) => {
   }, [fetchAllOrders]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-20">
+    <div className="w-full max-w-7xl mx-auto pb-20 admin-fade-up">
       {/* ================= HEADER & STATS BANNER ================= */}
-      <div className="mb-6 bg-gradient-to-r from-sky-50 via-white to-sky-50/60 p-5 sm:p-6 rounded-2xl border border-sky-100 shadow-sm">
+      <div className="mb-6 bg-gradient-to-r from-sky-50 via-white to-sky-50/60 p-5 sm:p-6 rounded-2xl border border-sky-100 shadow-sm admin-card-lift">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-100/70 text-sky-800 border border-sky-200 mb-2">

@@ -67,7 +67,7 @@ const Dashboard = ({ token }) => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-fade-up">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900">Store Dashboard</h1>
@@ -96,7 +96,7 @@ const Dashboard = ({ token }) => {
         {cards.map((card) => (
           <div
             key={card.label}
-            className="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs hover:shadow-md transition"
+            className="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs admin-card-lift"
           >
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">

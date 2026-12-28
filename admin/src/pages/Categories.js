@@ -273,7 +273,7 @@ const Categories = ({ token }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-fade-up">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-slate-900">
           Categories Management
@@ -286,7 +286,7 @@ const Categories = ({ token }) => {
       {/* Add / Edit Category Form */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs space-y-4"
+        className="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs space-y-4 admin-card-lift"
       >
         <h2 className="text-sm font-black text-slate-800">
           {editingId ? "✏️ Edit Category" : "➕ Add New Category"}

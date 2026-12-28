@@ -50,7 +50,7 @@ const SearchBar = () => {
 
   return (
     <div
-      className="w-full border-b transition-all duration-300"
+      className="w-full border-b transition-all duration-300 animate-hero-reveal"
       style={{
         background: 'linear-gradient(to bottom, #eff6ff 0%, #f8faff 100%)',
         borderColor: 'rgba(59,130,246,0.18)',
@@ -108,6 +108,7 @@ const SearchBar = () => {
               <button
                 type="button"
                 onClick={() => setSearch('')}
+                aria-label="Clear search input"
                 className="w-5 h-5 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600
                            text-[10px] font-bold flex items-center justify-center shrink-0
                            transition-colors mr-1 cursor-pointer"
@@ -122,6 +123,7 @@ const SearchBar = () => {
           <button
             type="button"
             onClick={() => setShowSearch(false)}
+            aria-label="Close search bar"
             className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white border border-blue-200
                        hover:bg-red-50 hover:border-red-300 hover:text-red-500
                        text-gray-500 flex items-center justify-center shrink-0

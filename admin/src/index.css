@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --forever-bg: #f4f7fb;
+  --forever-surface: #ffffff;
+  --forever-primary: #2563eb;
+  --forever-primary-legacy: #2874f0;
+  --forever-secondary: #1d4ed8;
+  --forever-accent: #f59e0b;
+  --forever-text: #1e293b;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -10,6 +20,41 @@
   }
   body {
     overflow-x: hidden;
+    background-color: var(--forever-bg);
+    color: var(--forever-text);
+  }
+}
+
+@keyframes adminFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-fade-up {
+  animation: adminFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.admin-card-lift {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.admin-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-fade-up,
+  .admin-card-lift {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
 }
 
@@ -19,6 +64,7 @@
 }
 /* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
+  -ms-style: none;
   -ms-overflow-style: none;
   scrollbar-width: none;
 }

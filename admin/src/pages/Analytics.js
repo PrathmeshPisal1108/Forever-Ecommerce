@@ -37,7 +37,7 @@ const Analytics = ({ token }) => {
   const popular = stats?.popularProducts || [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 admin-fade-up">
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-slate-900">
           Store Analytics
