@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { toast } from 'react-toastify';
 
 const NewsletterBox = () => {
@@ -20,7 +21,9 @@ const NewsletterBox = () => {
   ];
 
   return (
-    <div
+    <motion.div
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       className="relative overflow-hidden my-6 sm:my-14 lg:my-20 rounded-2xl sm:rounded-3xl text-center w-full"
       style={{
         background: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 40%, #3b82f6 70%, #60a5fa 100%)',
@@ -133,7 +136,7 @@ const NewsletterBox = () => {
         </p>
 
       </div>
-    </div>
+    </motion.div>
   );
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { motion } from "motion/react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import axios from "axios";
 import logo from "../assets/logo.png";
@@ -422,7 +423,12 @@ const Login = () => {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-2.5 sm:px-6 py-6 sm:py-12">
       {/* ── Main Professional Auth Card ── */}
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-blue-500/5 border border-blue-100 overflow-hidden transition-all duration-300">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-blue-500/5 border border-blue-100 overflow-hidden transition-all duration-300"
+      >
         
         {/* Top Brand Accent Stripe */}
         <div className="h-1.5 w-full bg-gradient-to-r from-[#0f3460] via-[#2874f0] to-blue-400" />
@@ -783,7 +789,7 @@ const Login = () => {
           </form>
 
         </div>
-      </div>
+      </motion.div>
 
       {/* ── Forgot Password Modal ── */}
       {showForgotModal && (

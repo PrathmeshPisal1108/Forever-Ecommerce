@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState, useRef, useCallback } from "react";
 import { Link, NavLink, useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { motion } from "motion/react";
 import { ShopContext } from "../context/ShopContext";
 import { assets } from "../assets/assets";
 
@@ -420,7 +421,10 @@ const Navbar = () => {
   //  RENDER
   // ═════════════════════════════════════════════════════════════════════════
   return (
-    <header
+    <motion.header
+      initial={{ opacity: 0.92, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={`sticky top-0 z-50 w-full bg-white transition-shadow duration-300 ${
         scrolled
           ? "shadow-lg shadow-blue-100/40 border-b border-blue-100/80"
@@ -1255,7 +1259,7 @@ const Navbar = () => {
           )}
         </div>
       </nav>
-    </header>
+    </motion.header>
   );
 };
 

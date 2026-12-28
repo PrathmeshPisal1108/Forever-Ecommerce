@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import Title from "../components/Title";
 import { ShopContext, formatProductImage } from "../context/ShopContext";
 import { assets, products as initialProducts } from "../assets/assets";
@@ -386,7 +387,12 @@ const Cart = () => {
           </div>
 
           {/* RIGHT: Coupon Code, Cart Total & Action Buttons */}
-          <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-4 space-y-4 lg:sticky lg:top-24"
+          >
             {/* Coupon Code Card */}
             <div className="bg-white rounded-2xl sm:rounded-3xl border border-sky-100 p-4 sm:p-5 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
@@ -481,7 +487,7 @@ const Cart = () => {
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
     </div>

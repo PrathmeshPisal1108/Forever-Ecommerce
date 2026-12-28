@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import { toast } from "react-toastify";
 
 const resolveBackendUrl = () => {
@@ -690,7 +691,12 @@ const Profile = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#f0f7ff] py-2 sm:py-6 px-0 sm:px-4 lg:px-8">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      className="min-h-screen bg-[#f0f7ff] py-2 sm:py-6 px-0 sm:px-4 lg:px-8"
+    >
       <div className="max-w-3xl mx-auto">
         {/* ── Hidden File Input for Avatar ── */}
         <input
@@ -1687,7 +1693,7 @@ const Profile = () => {
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };
 

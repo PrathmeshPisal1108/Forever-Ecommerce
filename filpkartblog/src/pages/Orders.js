@@ -1,5 +1,6 @@
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { motion } from "motion/react";
 import axios from "axios";
 import { ShopContext } from "../context/ShopContext";
 import Title from "../components/Title";
@@ -457,7 +458,12 @@ const Orders = () => {
 
         {/* STATUS FILTER PILLS */}
         {!loading && orders.length > 0 && (
-          <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none touch-pan-x">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-5 flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none touch-pan-x"
+          >
             {allStatusFilters.map((st) => {
               const count =
                 st === "All"
@@ -486,7 +492,7 @@ const Orders = () => {
                 </button>
               );
             })}
-          </div>
+          </motion.div>
         )}
 
         {/* EMPTY FILTERED ORDERS */}

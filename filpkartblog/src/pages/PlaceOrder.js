@@ -1,5 +1,6 @@
 import React, { useContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import Title from "../components/Title";
@@ -741,7 +742,12 @@ const PlaceOrder = () => {
             )}
 
             {/* Delivery Form Card */}
-            <div className="rounded-2xl border border-sky-100 bg-white p-3.5 sm:p-7 shadow-sm space-y-4 sm:space-y-5">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-2xl border border-sky-100 bg-white p-3.5 sm:p-7 shadow-sm space-y-4 sm:space-y-5"
+            >
               {/* First & Last Name */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
@@ -959,7 +965,7 @@ const PlaceOrder = () => {
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
 
           {/* ==============================================
